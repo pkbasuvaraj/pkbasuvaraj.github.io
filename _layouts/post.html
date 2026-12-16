@@ -1,15 +1,15 @@
 ---
 layout: default
 ---
-<article class="section">
-  <a class="back-link" href="{{ '/blog/' | relative_url }}">← All posts</a>
+<article class="section note">
+  <a class="back-link" href="{{ '/science/' | relative_url }}">← Scientific Interest</a>
   <div class="sec-top">
-    <div class="sec-kicker">{{ page.date | date: "%B %-d, %Y" }}</div>
+    <div class="sec-kicker">{{ page.kicker | default: "Research note" }} · {{ page.date | date: "%B %Y" }}</div>
     <h2>{{ page.title }}</h2>
+    {% if page.summary %}<p class="note-lede">{{ page.summary }}</p>{% endif %}
     {% if page.tags.size > 0 %}<div class="page-meta">{% for t in page.tags %}<span class="tag">#{{ t }}</span>{% endfor %}</div>{% endif %}
   </div>
-  {% if page.image %}<img class="post-hero glass-panel" src="{{ page.image | relative_url }}" alt="">{% endif %}
-  <div class="glass-panel prose" data-gallery>{{ content }}</div>
+  <div class="glass-panel prose note-body" data-gallery>{{ content }}</div>
   <div class="post-nav">
     {% if page.previous %}<a class="btn-glass" href="{{ page.previous.url | relative_url }}">← {{ page.previous.title }}</a>{% endif %}
     {% if page.next %}<a class="btn-glass" href="{{ page.next.url | relative_url }}">{{ page.next.title }} →</a>{% endif %}

@@ -867,3 +867,68 @@ a.glance:hover { background: rgba(255,255,255,0.08) !important; transform: trans
 .hero-glance .glance:last-child { grid-column: auto; }
 .hero-glance .glance:nth-child(6) { --g: #2dd4bf; }
 @media (max-width: 600px) { .hero-glance { grid-template-columns: repeat(2, 1fr); } }
+
+/* ═════════════ Quick Links: plain and simple ═════════════ */
+.ql { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 8px 36px; margin-bottom: 18px; }
+.ql-group h3 { font-family: 'Lora', serif; font-size: 18px; color: white; margin: 10px 0 6px; padding-bottom: 5px; border-bottom: 1px solid rgba(255,255,255,0.12); }
+.ql-group ul { list-style: none; margin: 0 0 6px; padding: 0; }
+.ql-group li { padding: 5px 0; line-height: 1.35; }
+.ql-group li a { color: #9cc8ff; text-decoration: none; font-size: 15.5px; }
+.ql-group li a:hover { text-decoration: underline; }
+.ql-group li span { display: block; color: var(--text-muted); font-size: 13px; }
+#papers .ads-form { padding: 6px 0; }
+
+/* ═════════════ Hero: missions row ═════════════ */
+.hero-missions { margin-top: 8px; }
+.hero-missions .chip { background: transparent; border-style: dashed; font-size: 12.5px; }
+
+/* ═════════════ Home: scientific interest card ═════════════ */
+#sciNotes { border-top: 3px solid #2dd4bf; background: linear-gradient(160deg, rgba(45,212,191,0.10), transparent 60%), var(--glass-bg); }
+.sci-mini { display: flex; flex-direction: column; gap: 6px; margin: 4px 0 8px; }
+.sci-mini a { display: flex; gap: 10px; align-items: flex-start; text-decoration: none; padding: 8px 10px; border-radius: 8px; border-left: 3px solid var(--c); background: rgba(255,255,255,0.03); }
+.sci-mini a:hover { background: rgba(255,255,255,0.07); }
+.sci-mini b { color: white; font-size: 14px; font-weight: 600; line-height: 1.35; }
+
+/* ═════════════ Scientific Interest pages ═════════════ */
+.sci-themes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 16px; }
+.sci-theme { padding: 16px 18px; border-top: 3px solid var(--c); background: linear-gradient(160deg, color-mix(in srgb, var(--c) 12%, transparent), transparent 65%), var(--glass-bg); }
+.sci-theme:hover { transform: none; }
+.sci-theme-ico { font-size: 26px; }
+.sci-theme b { display: block; color: var(--c); font-family: 'Lora', serif; font-size: 18px; margin: 4px 0; }
+.sci-theme p { color: var(--text-main); font-size: 14.5px; line-height: 1.5; margin: 0; }
+.sci-list { display: flex; flex-direction: column; gap: 12px; }
+.sci-card { display: flex; gap: 16px; align-items: center; padding: 16px 20px; text-decoration: none; color: inherit; border-left: 4px solid var(--c); }
+.sci-card-ico { font-size: 30px; width: 44px; text-align: center; flex-shrink: 0; }
+.sci-card-txt { flex: 1; min-width: 0; }
+.sci-card-kicker { font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--c); }
+.sci-card-title { font-family: 'Lora', serif; font-size: 19px; color: white; margin: 3px 0 4px; }
+.sci-card-sum { color: var(--text-muted); font-size: 14.5px; line-height: 1.5; }
+.sci-card-go { color: var(--c); font-weight: 700; white-space: nowrap; }
+@media (max-width: 800px) { .sci-themes { grid-template-columns: 1fr; } .sci-card-go { display: none; } }
+
+.note-lede { font-size: 17px; color: var(--text-main); max-width: 820px; line-height: 1.6; margin: 6px 0 4px; }
+.note-body { font-size: 16.5px; }
+.note-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 0 0 1.4em; }
+.note-stats > div { padding: 12px 14px; border-radius: 10px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); }
+.note-stats b { display: block; font-family: 'Lora', serif; font-size: 22px; color: #ffd27a; }
+.note-stats span { font-size: 13px; color: var(--text-muted); line-height: 1.4; display: block; }
+.note-fig { margin: 1.2em 0 1.6em; padding: 14px; border-radius: 12px; background: rgba(5,8,16,0.55); border: 1px solid rgba(255,255,255,0.08); }
+.note-fig svg { width: 100%; height: auto; display: block; font-family: 'Nunito Sans', sans-serif; }
+.note-fig figcaption { font-size: 13.5px; color: var(--text-muted); margin-top: 8px; font-style: italic; }
+.note-timeline { border-left: 2px solid rgba(255,255,255,0.15); margin: 1em 0 1.6em 8px; padding-left: 0; }
+.nt-item { display: grid; grid-template-columns: 70px 1fr; gap: 10px; position: relative; padding: 6px 0 14px 18px; }
+.nt-item::before { content: ''; position: absolute; left: -7px; top: 12px; width: 12px; height: 12px; border-radius: 50%; background: #e0603a; box-shadow: 0 0 10px #e0603a; }
+.nt-next::before { background: #2dd4bf; box-shadow: 0 0 10px #2dd4bf; }
+.nt-year { font-family: 'Lora', serif; font-size: 20px; color: white; font-weight: 700; padding-top: 2px; }
+.nt-item b a { color: white; text-decoration: none; } .nt-item b a:hover { color: var(--accent-blue); }
+.nt-j { font-size: 13px; color: var(--accent-gold); font-style: italic; margin-left: 4px; }
+.nt-item ul { margin: 6px 0 0; }
+.nt-item li { margin-bottom: 3px; }
+.note-small { font-size: 13.5px; color: var(--text-muted); font-style: italic; }
+.note-wps { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin: 0.6em 0 1.2em; }
+.wp { padding: 14px 16px; border-radius: 10px; border-top: 3px solid var(--c); background: rgba(255,255,255,0.04); }
+.wp-n { font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--c); letter-spacing: 0.1em; }
+.wp b { color: white; display: block; margin: 2px 0 4px; }
+.wp p { font-size: 14.5px; margin: 0; line-height: 1.5; }
+.note-collab { padding: 16px 20px; border-radius: 12px; border: 1px solid rgba(45,212,191,0.4); background: rgba(45,212,191,0.07); }
+.note-collab p:last-child { margin-bottom: 0; }

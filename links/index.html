@@ -7,28 +7,25 @@ nav: links
   <div class="sec-top">
     <div class="sec-kicker">Shortcuts</div>
     <h2>Quick <em>Links</em></h2>
-    <div class="page-meta">Institutes, missions, data archives and my research profiles. Every card opens in a new tab.</div>
+    <div class="page-meta">My network, news, profiles, data archives and missions. Every link opens in a new tab.</div>
   </div>
 
+  <div class="ql">
   {% for g in site.data.links %}
-  <div class="lk-group" style="--c: {{ g.color }}">
-    <div class="lk-head">{{ g.group }}</div>
-    <div class="lk-grid">
-      {% for l in g.links %}
-      <a class="lk-card glass-panel" href="{{ l.url }}" target="_blank" rel="noopener">
-        <span class="lk-ico">{{ l.icon }}</span>
-        <span class="lk-txt"><b>{{ l.name }}</b><small>{{ l.note }}</small></span>
-        <span class="lk-go">↗</span>
-      </a>
-      {% endfor %}
+    <div class="ql-group">
+      <h3>{{ g.group }}</h3>
+      <ul>
+        {% for l in g.links %}
+        <li><a href="{{ l.url }}" target="_blank" rel="noopener">{{ l.name }}</a><span>{{ l.note }}</span></li>
+        {% endfor %}
+      </ul>
     </div>
-  </div>
   {% endfor %}
+  </div>
 
-  <div class="lk-group" id="papers" style="--c: #f0b429">
-    <div class="lk-head">Search my papers</div>
-    <form class="ads-form glass-panel" id="adsForm">
-      <span class="lk-ico">🔭</span>
+  <div class="ql-group" id="papers">
+    <h3>Search NASA ADS</h3>
+    <form class="ads-form" id="adsForm">
       <input id="adsQ" value='author:"Basuvaraj, P"' aria-label="NASA ADS search">
       <button class="btn-glass btn-primary" type="submit">Search NASA ADS ↗</button>
     </form>

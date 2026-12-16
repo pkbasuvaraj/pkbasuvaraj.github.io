@@ -107,40 +107,6 @@ async function fetchCitationCount(doi) {
   render(); setInterval(render, 60000);
 })();
 
-/* ── Space weather at Earth (NOAA SWPC real-time JSON) ── */
-(function () {
-  if (!document.getElementById('wKp')) return;
-  const base = 'https://services.swpc.noaa.gov/';
-  // SWPC products come as [header, ...rows] arrays or as lists of objects; turn both into objects
-  const rows = j => Array.isArray(j) && Array.isArray(j[0]) ? j.slice(1).map(r => Object.fromEntries(j[0].map((k, i) => [k, r[i]]))) : (j || []);
-  const last = (list, key) => { for (let i = list.length - 1; i >= 0; i--) { const v = parseFloat(list[i][key]); if (!isNaN(v)) return { v, t: list[i].time_tag }; } return null; };
-  const get = u => fetch(base + u, { cache: 'no-cache' }).then(r => r.ok ? r.json() : Promise.reject()).then(rows);
-  const set = (id, html, cls) => { const el = document.getElementById(id); if (el) { el.innerHTML = html; if (cls) el.className = cls; } };
-  async function load() {
-    try {
-      const kpRows = await get('products/noaa-planetary-k-index.json').catch(() => get('json/planetary_k_index_1m.json'));
-      const kp = last(kpRows, 'Kp') || last(kpRows, 'kp_index') || last(kpRows, 'estimated_kp');
-      if (kp) {
-        const g = kp.v >= 5 ? ' · G' + Math.min(5, Math.floor(kp.v) - 4) + ' storm' : kp.v >= 4 ? ' · active' : ' · quiet';
-        set('wKp', kp.v.toFixed(2) + g, kp.v >= 5 ? 'wx-storm' : kp.v >= 4 ? 'wx-active' : 'wx-quiet');
-      }
-    } catch (e) { set('wKp', 'n/a'); }
-    try {
-      const pl = await get('products/solar-wind/plasma-1-day.json');
-      const v = last(pl, 'speed'), n = last(pl, 'density');
-      if (v) set('wV', Math.round(v.v) + ' km/s');
-      if (n) set('wN', n.v.toFixed(1) + ' cm<sup>−3</sup>');
-      if (v && v.t) set('wTime', '· updated ' + new Date(v.t.replace(' ', 'T') + (/Z$/.test(v.t) ? '' : 'Z')).toUTCString().slice(17, 22) + ' UTC');
-    } catch (e) { set('wV', 'n/a'); set('wN', 'n/a'); }
-    try {
-      const mg = await get('products/solar-wind/mag-1-day.json');
-      const bz = last(mg, 'bz_gsm');
-      if (bz) set('wBz', (bz.v > 0 ? '+' : '') + bz.v.toFixed(1) + ' nT' + (bz.v < -5 ? ' · southward' : ''));
-    } catch (e) { set('wBz', 'n/a'); }
-  }
-  load(); setInterval(load, 5 * 60000);
-})();
-
 /* ── Visitor counter: the hits.sh badge in the sidebar counts and shows every page view ── */
 
 /* ── Sidebar: world clocks and the Quick Links flyout ── */

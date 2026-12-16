@@ -1,0 +1,45 @@
+---
+layout: default
+title: Scientific Interest
+nav: science
+---
+<section class="section">
+  <div class="sec-top">
+    <div class="sec-kicker">Research</div>
+    <h2>Scientific <em>Interest</em></h2>
+    <div class="page-meta">What I study, what we have found so far, and where the work is going next.</div>
+  </div>
+
+  <div class="sci-themes">
+    <div class="sci-theme glass-panel" style="--c:#e0603a">
+      <div class="sci-theme-ico">🔴</div>
+      <b>Martian ionosphere</b>
+      <p>Plasma depletion events: sudden, tenfold drops in plasma density seen by MAVEN and Mars Express.</p>
+    </div>
+    <div class="sci-theme glass-panel" style="--c:#f0b429">
+      <div class="sci-theme-ico">⚡</div>
+      <b>Jovian lightning</b>
+      <p>Searching Juno Waves radio data for lightning signals at high frequencies (0.5 to 3 MHz).</p>
+    </div>
+    <div class="sci-theme glass-panel" style="--c:#7eb8ff">
+      <div class="sci-theme-ico">🌌</div>
+      <b>Space physics</b>
+      <p>Plasma waves, instabilities and how planetary ionospheres lose material to space.</p>
+    </div>
+  </div>
+
+  <div class="sci-list">
+    {% assign notes = site.posts | sort: "order" %}
+    {% for p in notes %}
+    <a class="sci-card glass-panel" href="{{ p.url | relative_url }}" style="--c: {{ p.color | default: '#7eb8ff' }}">
+      <div class="sci-card-ico">{{ p.icon }}</div>
+      <div class="sci-card-txt">
+        <div class="sci-card-kicker">{{ p.kicker | default: "Research note" }}</div>
+        <div class="sci-card-title">{{ p.title }}</div>
+        <div class="sci-card-sum">{{ p.summary }}</div>
+      </div>
+      <div class="sci-card-go">Read →</div>
+    </a>
+    {% endfor %}
+  </div>
+</section>
