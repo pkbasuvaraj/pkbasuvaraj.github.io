@@ -26,6 +26,40 @@ nav: home
   </div>
 </section>
 
+<!-- ── RESEARCH AT A GLANCE + LIVE FROM SPACE ── -->
+<section class="section reveal" id="now">
+  <div class="glance-grid">
+    <div class="glance glass-panel"><div class="glance-n" id="gPubs">–</div><div class="glance-l">Journal papers</div></div>
+    <div class="glance glass-panel"><div class="glance-n" id="gCites">–</div><div class="glance-l">Citations <span class="glance-src">OpenAlex</span></div></div>
+    <div class="glance glass-panel"><div class="glance-n" id="gH">–</div><div class="glance-l">h-index</div></div>
+    <div class="glance glass-panel"><div class="glance-n" id="gTalks">–</div><div class="glance-l">Talks &amp; posters</div></div>
+    <a class="glance glass-panel" href="{{ '/map/' | relative_url }}"><div class="glance-n">{{ site.data.countries | size }}</div><div class="glance-l">Countries visited</div></a>
+  </div>
+
+  <div class="live-grid">
+    <div class="live glass-panel" id="marsNow">
+      <div class="live-head"><span class="live-dot"></span>Mars right now</div>
+      <div class="live-rows">
+        <div><span>Mars Year</span><b id="mMY">–</b></div>
+        <div><span>Solar longitude L<sub>s</sub></span><b id="mLs">–</b></div>
+        <div><span>Season (north)</span><b id="mSeason">–</b></div>
+        <div><span>Distance from the Sun</span><b id="mR">–</b></div>
+      </div>
+      <div class="live-foot">Computed live with the Allison &amp; McEwen (2000) Mars24 algorithm</div>
+    </div>
+    <div class="live glass-panel" id="spaceWx">
+      <div class="live-head"><span class="live-dot"></span>Space weather at Earth</div>
+      <div class="live-rows">
+        <div><span>Planetary K<sub>p</sub> index</span><b id="wKp">–</b></div>
+        <div><span>Solar wind speed</span><b id="wV">–</b></div>
+        <div><span>Proton density</span><b id="wN">–</b></div>
+        <div><span>IMF B<sub>z</sub> (GSM)</span><b id="wBz">–</b></div>
+      </div>
+      <div class="live-foot">Live data: <a href="https://www.swpc.noaa.gov/" target="_blank" rel="noopener">NOAA Space Weather Prediction Center</a> <span id="wTime"></span></div>
+    </div>
+  </div>
+</section>
+
 <!-- ── CV ── -->
 <section class="section reveal" id="cv">
   <div class="sec-top">
@@ -556,36 +590,3 @@ nav: home
     </div>
   </div>
 </section>
-
-<!-- ── LATEST TRIPS & BLOG (filled in automatically) ── -->
-<section class="section reveal" id="latest">
-  <div class="sec-top">
-    <div class="sec-kicker">05</div>
-    <h2>Lately <em>on the Road</em></h2>
-  </div>
-  {% assign recent_trips = site.trips | sort: "date" | reverse %}
-  <div class="photo-grid">
-    {% for trip in recent_trips limit: 3 %}{% include trip-card.html trip=trip %}{% endfor %}
-  </div>
-  {% if site.posts.size > 0 %}
-  <div class="post-list" style="margin-top: 18px;">
-    {% for post in site.posts limit: 3 %}{% include post-card.html post=post %}{% endfor %}
-  </div>
-  {% endif %}
-  <div class="more-links">
-    <a class="btn-glass" href="{{ '/trips/' | relative_url }}">All trips →</a>
-    <a class="btn-glass" href="{{ '/map/' | relative_url }}">Travel map →</a>
-    <a class="btn-glass" href="{{ '/blog/' | relative_url }}">Blog →</a>
-  </div>
-</section>
-
-<!-- ── VISITOR COUNTER ── -->
-<div class="glass-panel visitor-section reveal" style="text-align: center; margin: 32px 0;">
-  <div class="visitor-counter-wrap" onclick="alert('You are visitor number ' + document.getElementById('visitCount').innerText + '!')">
-    <span style="font-size: 26px; filter: drop-shadow(0 0 8px rgba(126,184,255,0.8));">👁️</span>
-    <div style="text-align: left;">
-      <div class="visitor-count" id="visitCount">...</div>
-      <div class="visitor-sub">Total Visitors</div>
-    </div>
-  </div>
-</div>

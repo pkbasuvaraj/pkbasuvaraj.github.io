@@ -4,6 +4,7 @@ date: 2026-02-23
 location: "Noordwijk, Netherlands"
 city: "Noordwijk, Netherlands"
 country: Netherlands
+type: official
 timezone: Europe/Amsterdam
 lat: 52.2186
 lng: 4.4201

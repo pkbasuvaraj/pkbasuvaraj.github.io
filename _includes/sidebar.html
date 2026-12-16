@@ -16,7 +16,7 @@
       <a href="{{ home }}#proceedings" data-sec="proceedings" class="sb-link"><span class="sb-ico">📜</span>Proceedings &amp; Thesis</a>
       <a href="{{ home }}#conferences" data-sec="conferences" class="sb-link"><span class="sb-ico">🎤</span>Conferences &amp; Talks</a>
       <div class="sb-group">Explore</div>
-      <a href="{{ '/trips/' | relative_url }}" class="sb-link{% if page.nav == 'trips' %} active{% endif %}"><span class="sb-ico">✈️</span>Official Trips</a>
+      <a href="{{ '/trips/' | relative_url }}" class="sb-link{% if page.nav == 'trips' %} active{% endif %}"><span class="sb-ico">📸</span>Trips &amp; Photos</a>
       <a href="{{ '/map/' | relative_url }}" class="sb-link{% if page.nav == 'map' %} active{% endif %}"><span class="sb-ico">🗺️</span>Travel Map</a>
       <a href="{{ '/blog/' | relative_url }}" class="sb-link{% if page.nav == 'blog' %} active{% endif %}"><span class="sb-ico">✍️</span>Blog</a>
     </nav>
@@ -24,6 +24,7 @@
       <div class="sb-updated">
         <strong>Last Updated</strong>
         <span>{{ site.time | date: "%B %-d, %Y" }}</span>
+        <div class="sb-visits">👁️ <span id="visitCount">…</span> visitors</div>
       </div>
     </div>
   </div>

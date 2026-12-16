@@ -1,20 +1,53 @@
 ---
 layout: default
-title: Official Trips
+title: Trips & Photos
 nav: trips
 ---
 <section class="section">
   <div class="sec-top">
     <div class="sec-kicker">Travel</div>
-    <h2>Official <em>Trips</em></h2>
-    <div class="page-meta">Visits, campaigns and conferences, with photos. Also on the <a href="{{ '/map/' | relative_url }}">travel map</a>.</div>
+    <h2>Trips &amp; <em>Photos</em></h2>
+    <div class="page-meta">Official visits and vacations, newest first, year by year. Also on the <a href="{{ '/map/' | relative_url }}">travel map</a>.</div>
   </div>
+
+  <div class="filters trip-filters" id="tripFilters">
+    <label class="flt flt-official"><input type="checkbox" value="official" checked><i></i>Official visits</label>
+    <label class="flt flt-personal"><input type="checkbox" value="personal" checked><i></i>Vacations</label>
+  </div>
+
   {% assign trips = site.trips | sort: "date" | reverse %}
   {% assign years = trips | group_by_exp: "t", "t.date | date: '%Y'" %}
+  <div class="timeline">
   {% for y in years %}
-  <div class="conf-year-head"><span class="conf-year-num">{{ y.name }}</span><div class="conf-year-line"></div></div>
-  <div class="photo-grid" style="margin-bottom: 22px;">
-    {% for trip in y.items %}{% include trip-card.html trip=trip %}{% endfor %}
-  </div>
+    <div class="tl-year" data-year>
+      <div class="tl-head"><span class="tl-num">{{ y.name }}</span><span class="tl-count">{{ y.items.size }} trip{% if y.items.size != 1 %}s{% endif %}</span></div>
+      {% for trip in y.items %}
+      {% assign ttype = trip.type | default: "official" %}
+      <div class="tl-item" data-type="{{ ttype }}">
+        <div class="tl-date">
+          <div class="tl-day">{{ trip.date | date: "%-d" }}</div>
+          <div class="tl-mon">{{ trip.date | date: "%b" }}</div>
+        </div>
+        <div class="tl-dot tl-{{ ttype }}"></div>
+        <div class="tl-body">
+          <div class="tl-title"><a href="{{ trip.url | relative_url }}">{{ trip.title }}</a>
+            <span class="tbadge tb-{{ ttype }}">{% if ttype == "personal" %}Vacation{% else %}Official visit{% endif %}</span></div>
+          <div class="page-meta">📍 {{ trip.location }}{% if trip.lat %} · <a href="{{ '/map/' | relative_url }}#{{ trip.slug }}">map</a>{% endif %} · {{ trip.photos.size }} photo{% if trip.photos.size != 1 %}s{% endif %}</div>
+          <div class="tl-strip">
+            {% for ph in trip.photos limit: 5 %}<a href="{{ trip.url | relative_url }}" class="tl-thumb">{% include photo.html src=ph.file alt=trip.title %}</a>{% endfor %}
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
   {% endfor %}
+  </div>
 </section>
+
+<script>
+document.querySelectorAll('#tripFilters input').forEach(cb => cb.addEventListener('change', () => {
+  const on = Array.from(document.querySelectorAll('#tripFilters input:checked')).map(x => x.value);
+  document.querySelectorAll('.tl-item').forEach(it => it.style.display = on.includes(it.dataset.type) ? '' : 'none');
+  document.querySelectorAll('[data-year]').forEach(y => y.style.display = y.querySelector('.tl-item:not([style*="none"])') ? '' : 'none');
+}));
+</script>

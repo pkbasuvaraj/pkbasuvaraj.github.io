@@ -47,17 +47,99 @@ async function fetchCitationCount(doi) {
   return null;
 }
 
-document.querySelectorAll('.cite-badge').forEach(async (badge) => {
-  const doi = badge.getAttribute('data-doi');
-  if (doi) {
+/* ── Citation badges + Research at a glance (papers, citations, h-index, talks) ── */
+(async function () {
+  const badges = Array.from(document.querySelectorAll('.cite-badge'));
+  const counts = await Promise.all(badges.map(async badge => {
+    const doi = badge.getAttribute('data-doi');
+    if (!doi) return null;
     const count = await fetchCitationCount(doi);
-    if (count !== null) {
-      badge.innerHTML = `📊 ${count} Citations`;
-    } else {
-      badge.innerHTML = `📊 Scholar`;
-    }
+    badge.innerHTML = count !== null ? `📊 ${count} Citations` : `📊 Scholar`;
+    return count;
+  }));
+  const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+  set('gPubs', document.querySelectorAll('#publications .pub-item').length || '–');
+  set('gTalks', document.querySelectorAll('#conferences .conf-item').length || '–');
+  const got = counts.filter(c => c !== null).sort((a, b) => b - a);
+  if (got.length) {
+    set('gCites', got.reduce((a, b) => a + b, 0));
+    let h = 0; got.forEach((c, i) => { if (c >= i + 1) h = i + 1; });
+    set('gH', h);
   }
-});
+})();
+
+/* ── Mars right now: Mars Year, solar longitude Ls and heliocentric distance
+      (Allison & McEwen 2000, Planet. Space Sci. 48, 215; the NASA GISS Mars24 algorithm) ── */
+(function () {
+  if (!document.getElementById('mLs')) return;
+  const rad = Math.PI / 180;
+  function marsNow() {
+    const jdUT = Date.now() / 86400000 + 2440587.5;
+    const jdTT = jdUT + 69.184 / 86400;
+    const dt = jdTT - 2451545.0;
+    const M = (19.3871 + 0.52402073 * dt) * rad;
+    const aFMS = 270.3871 + 0.524038496 * dt;
+    const A = [0.0071, 0.0057, 0.0039, 0.0037, 0.0021, 0.0020, 0.0018];
+    const tau = [2.2353, 2.7543, 1.1177, 15.7866, 2.1354, 2.4694, 32.8493];
+    const phi = [49.409, 168.173, 191.837, 21.736, 15.704, 95.528, 49.095];
+    let pbs = 0;
+    for (let i = 0; i < 7; i++) pbs += A[i] * Math.cos(((0.985626 * dt / tau[i]) + phi[i]) * rad);
+    const eoc = (10.691 + 3.0e-7 * dt) * Math.sin(M) + 0.623 * Math.sin(2 * M) + 0.050 * Math.sin(3 * M) +
+                0.005 * Math.sin(4 * M) + 0.0005 * Math.sin(5 * M) + pbs;
+    const Ls = ((aFMS + eoc) % 360 + 360) % 360;
+    const r = 1.52367934 * (1.00436 - 0.09309 * Math.cos(M) - 0.004336 * Math.cos(2 * M) - 0.00031 * Math.cos(3 * M) - 0.00003 * Math.cos(4 * M));
+    // Mars Year 1 began on 11 April 1955 (Clancy et al. 2000); one Mars year = 686.9726 days
+    const MY = Math.floor((jdTT - 2435208.5 + (Ls < 5 ? 10 : Ls > 355 ? -10 : 0)) / 686.9726) + 1;
+    return { Ls, r, MY };
+  }
+  const seasons = ['Spring', 'Summer', 'Autumn', 'Winter'];
+  function render() {
+    const m = marsNow();
+    document.getElementById('mMY').textContent = 'MY ' + m.MY;
+    document.getElementById('mLs').textContent = m.Ls.toFixed(2) + '°';
+    let season = seasons[Math.floor(m.Ls / 90)];
+    if (m.Ls >= 180) season += ' · dust season';
+    if (Math.abs(m.Ls - 251) < 15) season += ' · near perihelion';
+    if (Math.abs(m.Ls - 71) < 15) season += ' · near aphelion';
+    document.getElementById('mSeason').textContent = season;
+    document.getElementById('mR').textContent = m.r.toFixed(4) + ' AU';
+  }
+  render(); setInterval(render, 60000);
+})();
+
+/* ── Space weather at Earth (NOAA SWPC real-time JSON) ── */
+(function () {
+  if (!document.getElementById('wKp')) return;
+  const base = 'https://services.swpc.noaa.gov/';
+  // SWPC products come as [header, ...rows] arrays or as lists of objects; turn both into objects
+  const rows = j => Array.isArray(j) && Array.isArray(j[0]) ? j.slice(1).map(r => Object.fromEntries(j[0].map((k, i) => [k, r[i]]))) : (j || []);
+  const last = (list, key) => { for (let i = list.length - 1; i >= 0; i--) { const v = parseFloat(list[i][key]); if (!isNaN(v)) return { v, t: list[i].time_tag }; } return null; };
+  const get = u => fetch(base + u, { cache: 'no-cache' }).then(r => r.ok ? r.json() : Promise.reject()).then(rows);
+  const set = (id, html, cls) => { const el = document.getElementById(id); if (el) { el.innerHTML = html; if (cls) el.className = cls; } };
+  async function load() {
+    try {
+      const kpRows = await get('products/noaa-planetary-k-index.json').catch(() => get('json/planetary_k_index_1m.json'));
+      const kp = last(kpRows, 'Kp') || last(kpRows, 'kp_index') || last(kpRows, 'estimated_kp');
+      if (kp) {
+        const g = kp.v >= 5 ? ' · G' + Math.min(5, Math.floor(kp.v) - 4) + ' storm' : kp.v >= 4 ? ' · active' : ' · quiet';
+        set('wKp', kp.v.toFixed(2) + g, kp.v >= 5 ? 'wx-storm' : kp.v >= 4 ? 'wx-active' : 'wx-quiet');
+      }
+    } catch (e) { set('wKp', 'n/a'); }
+    try {
+      const pl = await get('products/solar-wind/plasma-1-day.json');
+      const v = last(pl, 'speed'), n = last(pl, 'density');
+      if (v) set('wV', Math.round(v.v) + ' km/s');
+      if (n) set('wN', n.v.toFixed(1) + ' cm<sup>−3</sup>');
+      if (v && v.t) set('wTime', '· updated ' + new Date(v.t.replace(' ', 'T') + (/Z$/.test(v.t) ? '' : 'Z')).toUTCString().slice(17, 22) + ' UTC');
+    } catch (e) { set('wV', 'n/a'); set('wN', 'n/a'); }
+    try {
+      const mg = await get('products/solar-wind/mag-1-day.json');
+      const bz = last(mg, 'bz_gsm');
+      if (bz) set('wBz', (bz.v > 0 ? '+' : '') + bz.v.toFixed(1) + ' nT' + (bz.v < -5 ? ' · southward' : ''));
+    } catch (e) { set('wBz', 'n/a'); }
+  }
+  load(); setInterval(load, 5 * 60000);
+})();
 
 /* ── Accurate Visitor Counter ── */
 (async function() {
@@ -305,7 +387,7 @@ window.PhotoLock = (function () {
   }
   document.addEventListener('click', e => {
     const t = e.target.closest('.unlock-btn, img.locked-img');
-    if (!t || key || t.closest('a.photo-card')) return;
+    if (!t || key || t.closest('a.photo-card, a.tl-thumb')) return;
     e.preventDefault(); e.stopPropagation();
     ask();
   }, true);
@@ -363,60 +445,80 @@ document.addEventListener('keydown', e => {
   });
 })();
 
-/* ── Travel Map: countries → cities → photos (Leaflet) ── */
+/* ── Travel Map: countries → cities → photos, local time and live Google map ── */
 (function () {
   const el = document.getElementById('travelMap');
   const D = window.MAP_DATA;
   if (!el || !D || typeof L === 'undefined') return;
 
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  const visited = new Set(D.countries || []);
+  const TYPES = {
+    institute: { label: 'Institute', color: '#f0b429', rank: 3 },
+    official:  { label: 'Official visit', color: '#3b82f6', rank: 2 },
+    personal:  { label: 'Vacation', color: '#22c55e', rank: 1 }
+  };
+  const typeOf = t => TYPES[t] ? t : 'official';
+  const show = { institute: true, official: true, personal: true };
 
-  // ── Build cities: places from _data/places.yml, plus trips (merged by city name)
+  // ── Cities: places from _data/places.yml plus trips (merged by city name)
   const cities = [], byName = {};
   (D.places || []).forEach(p => {
     if (p.lat == null) return;
-    const c = { name: p.name, country: p.country, tz: p.timezone, lat: p.lat, lng: p.lng, kind: p.kind, events: p.events || [], trips: [] };
+    const c = { name: p.name, country: p.country, tz: p.timezone, lat: p.lat, lng: p.lng, type: typeOf(p.type || p.kind), events: p.events || [], trips: [] };
     cities.push(c); byName[p.name] = c;
   });
   (D.trips || []).forEach(t => {
     let c = byName[t.city];
-    if (!c) { c = { name: t.city, country: t.country, tz: t.timezone, lat: t.lat, lng: t.lng, events: [], trips: [] }; cities.push(c); byName[t.city] = c; }
+    if (!c) { c = { name: t.city, country: t.country, tz: t.timezone, lat: t.lat, lng: t.lng, type: typeOf(t.type), events: [], trips: [] }; cities.push(c); byName[t.city] = c; }
     c.trips.push(t);
   });
-  cities.forEach(c => { if (c.country) visited.add(c.country); });
-  const citiesIn = country => cities.filter(c => c.country === country);
+  const visible = c => show[c.type];
+  const citiesIn = (country, all) => cities.filter(c => c.country === country && (all || visible(c)));
+  const countries = new Set(D.countries || []);
+  cities.forEach(c => c.country && countries.add(c.country));
+  // A country's colour is its "highest" kind of visit among the visible ones
+  function countryType(n) {
+    let best = null;
+    citiesIn(n).forEach(c => { if (!best || TYPES[c.type].rank > TYPES[best].rank) best = c.type; });
+    return best;
+  }
 
-  // ── Map
-  const map = L.map(el, { worldCopyJump: true, scrollWheelZoom: false, minZoom: 2, zoomSnap: 0.25 }).setView([30, 15], 2);
-  // Base maps: Google-style street map (default), satellite, and the dark space theme
-  const esri = 'https://server.arcgisonline.com/ArcGIS/rest/services/';
-  const esriAttr = 'Tiles &copy; <a href="https://www.esri.com/">Esri</a> &mdash; Esri, HERE, Garmin, USGS, NGA, EPA, NPS';
-  const street = L.tileLayer(esri + 'World_Street_Map/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19, attribution: esriAttr });
-  const satellite = L.layerGroup([
-    L.tileLayer(esri + 'World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19, attribution: 'Imagery &copy; Esri, Maxar, Earthstar Geographics' }),
-    L.tileLayer(esri + 'Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19, pane: 'shadowPane' })
-  ]);
-  const dark = L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
-    maxZoom: 19, subdomains: 'abcd',
-    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>'
-  });
-  street.addTo(map);
-  L.control.layers({ 'Map': street, 'Satellite': satellite, 'Dark': dark }, null, { position: 'topright', collapsed: false }).addTo(map);
+  // ── Map and base layers (no API key needed)
+  const map = L.map(el, { worldCopyJump: true, scrollWheelZoom: false, minZoom: 1, zoomSnap: 0.25, zoomControl: true }).setView([30, 15], 2);
+  const cartoAttr = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>';
+  const bases = {
+    street: L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', { maxZoom: 19, subdomains: 'abcd', attribution: cartoAttr }),
+    satellite: L.layerGroup([
+      L.tileLayer('https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2020_3857/default/g/{z}/{y}/{x}.jpg', {
+        maxZoom: 17, maxNativeZoom: 15,
+        attribution: '<a href="https://s2maps.eu">Sentinel-2 cloudless</a> by EOX (Copernicus Sentinel data 2020)'
+      }),
+      L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager_only_labels/{z}/{x}/{y}{r}.png', { maxZoom: 19, subdomains: 'abcd', pane: 'shadowPane', attribution: cartoAttr })
+    ]),
+    dark: L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', { maxZoom: 19, subdomains: 'abcd', attribution: cartoAttr })
+  };
+  let base = bases.street.addTo(map);
+  document.querySelectorAll('#baseSwitch button').forEach(b => b.addEventListener('click', () => {
+    map.removeLayer(base); base = bases[b.dataset.base].addTo(map);
+    document.querySelectorAll('#baseSwitch button').forEach(x => x.classList.toggle('on', x === b));
+  }));
   map.on('click', () => map.scrollWheelZoom.enable());
 
   const crumbs = document.getElementById('mapCrumbs');
-  const chips = document.getElementById('mapChips');
+  const panel = document.getElementById('mapPanel');
   const cityLayer = L.layerGroup().addTo(map);
-  let countryLayer = null, current = null;
+  let countryLayer = null, current = null, currentCity = null;
   const layersByCountry = {};
 
-  const baseStyle = f => visited.has(f.properties.name)
-    ? { color: '#d49a20', weight: 1.2, fillColor: '#f0b429', fillOpacity: 0.4 }
-    : { color: 'rgba(90,120,170,0.35)', weight: 0.5, fillOpacity: 0 };
+  function styleFor(f) {
+    const n = f.properties.name, t = countries.has(n) ? countryType(n) : null;
+    if (!t) return { color: 'rgba(90,120,170,0.35)', weight: 0.5, fillOpacity: 0, interactive: false };
+    if (current && n !== current) return { color: TYPES[t].color, weight: 0.8, opacity: 0.4, fillColor: TYPES[t].color, fillOpacity: 0.08 };
+    if (n === current) return { color: TYPES[t].color, weight: 2.5, opacity: 1, fillColor: TYPES[t].color, fillOpacity: 0.06 };
+    return { color: TYPES[t].color, weight: 1.2, opacity: 1, fillColor: TYPES[t].color, fillOpacity: 0.4 };
+  }
 
-  // Bounds of a country: its main landmass (largest polygon, so France doesn't zoom out to
-  // French Guiana or the USA to Alaska), stretched to include every city I've been to.
+  // Main landmass of a country (so France doesn't zoom out to French Guiana), stretched to its cities
   function ringArea(r) { let a = 0; for (let i = 0, j = r.length - 1; i < r.length; j = i++) a += (r[j][0] + r[i][0]) * (r[j][1] - r[i][1]); return Math.abs(a / 2); }
   function countryBounds(name) {
     const layer = layersByCountry[name];
@@ -428,177 +530,215 @@ document.addEventListener('keydown', e => {
       polys.forEach(p => { if (ringArea(p[0]) > ringArea(best[0])) best = p; });
       b = L.latLngBounds(best[0].map(([x, y]) => [y, x]));
     }
-    citiesIn(name).forEach(c => { b = b ? b.extend([c.lat, c.lng]) : L.latLngBounds([[c.lat, c.lng], [c.lat, c.lng]]); });
+    citiesIn(name).forEach(c => { if (Math.abs(c.lng - (b ? b.getCenter().lng : c.lng)) < 40) b = b ? b.extend([c.lat, c.lng]) : L.latLngBounds([[c.lat, c.lng], [c.lat, c.lng]]); });
     return b;
   }
 
-  function cityPopup(c) {
-    let h = '<div class="pop"><div class="pop-t">' + esc(c.name) + '</div>';
-    if (c.tz) h += '<div class="pop-time" data-tz="' + esc(c.tz) + '"></div>';
-    if (c.events.length) h += '<ul>' + c.events.map(e => '<li>' + esc(e) + '</li>').join('') + '</ul>';
-    c.trips.forEach(t => {
-      h += '<div class="pop-trip"><div class="pop-s">📷 ' + esc(t.title) + ' · ' + esc(t.date) + '</div><div class="pop-thumbs">';
-      t.photos.slice(0, 6).forEach((ph, i) => {
-        const enc = /\.enc(\?|$)/.test(ph.src);
-        h += enc
-          ? '<img class="locked-img" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-enc="' + esc(ph.src) + '" alt="" draggable="false" data-trip="' + esc(t.id) + '" data-i="' + i + '">'
-          : '<img src="' + esc(ph.src) + '" alt="" draggable="false" data-trip="' + esc(t.id) + '" data-i="' + i + '">';
-      });
-      h += '</div><a class="pop-more" href="' + esc(t.url) + '">Open trip page →</a></div>';
-    });
-    if (!c.trips.length) h += '<div class="pop-s pop-nophotos">No photos added yet</div>';
-    h += '<a class="pop-gmaps" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=' + c.lat + ',' + c.lng + '">Open in Google Maps ↗</a>';
-    return h + '</div>';
-  }
-
-  function showCities(list) {
-    cityLayer.clearLayers();
-    list.forEach(c => {
-      const cls = c.trips.length ? 'pin-trip' : (c.kind === 'home' ? 'pin-home' : 'pin-place');
-      const m = L.marker([c.lat, c.lng], {
-        icon: L.divIcon({ className: 'map-pin ' + cls, iconSize: [16, 16], iconAnchor: [8, 8], popupAnchor: [0, -8] }),
-        zIndexOffset: c.trips.length ? 1000 : 0
-      }).bindPopup(cityPopup(c), { maxWidth: 280, minWidth: 220 })
-        .bindTooltip(esc(c.name), { direction: 'top', offset: [0, -8], className: 'map-tip' });
-      m.on('popupopen', e => {
-        window.PhotoLock.hydrate(e.popup.getElement());
-        tick();
-        e.popup.getElement().querySelectorAll('img[data-trip]').forEach(im => im.addEventListener('click', () => {
-          const t = c.trips.find(x => x.id === im.dataset.trip);
-          if (t && window.openLightbox) window.openLightbox(t.photos, +im.dataset.i);
-        }));
-      });
-      c.marker = m;
-      cityLayer.addLayer(m);
-    });
-  }
-
-  function renderChips() {
-    if (!chips) return;
-    if (!current) {
-      const names = Array.from(visited).sort();
-      chips.innerHTML = names.map(n => {
-        const k = citiesIn(n).length;
-        return '<button class="chip map-chip" data-country="' + esc(n) + '">' + esc(n) + (k ? ' <span>' + k + '</span>' : '') + '</button>';
-      }).join('');
-      chips.querySelectorAll('[data-country]').forEach(b => b.addEventListener('click', () => selectCountry(b.dataset.country)));
-    } else {
-      const cs = citiesIn(current);
-      chips.innerHTML = cs.length
-        ? cs.map((c, i) => '<button class="chip map-chip" data-city="' + i + '">' + (c.trips.length ? '📷 ' : '') + esc(c.name) + '</button>').join('')
-        : '<span class="page-meta">No cities added for ' + esc(current) + ' yet.</span>';
-      chips.querySelectorAll('[data-city]').forEach(b => b.addEventListener('click', () => {
-        const c = cs[+b.dataset.city];
-        map.flyTo([c.lat, c.lng], Math.max(map.getZoom(), 8), { duration: 0.8 });
-        map.once('moveend', () => c.marker && c.marker.openPopup());
-      }));
-    }
-  }
-
-  function renderCrumbs() {
-    crumbs.innerHTML = '<button class="crumb" data-world>🌍 World</button>' +
-      (current ? '<span class="crumb-sep">›</span><span class="crumb crumb-on">' + esc(current) + '</span>' : '');
-    crumbs.querySelector('[data-world]').addEventListener('click', showWorld);
-  }
-
-  function selectCountry(name) {
-    current = name;
-    if (location.hash.slice(1) !== encodeURIComponent(name)) history.replaceState(null, '', '#' + encodeURIComponent(name));
-    countryLayer.setStyle(f => f.properties.name === name
-      ? { color: '#d49a20', weight: 2.5, fillColor: '#e8c060', fillOpacity: 0.06 }
-      : Object.assign(baseStyle(f), { fillOpacity: 0, opacity: 0.2 }));
-    showCities(citiesIn(name));
-    const b = countryBounds(name);
-    if (b) map.flyToBounds(b, { padding: [40, 40], maxZoom: 6, duration: 0.9 });
-    renderCrumbs(); renderChips(); tick();
-  }
-
-  function showWorld() {
-    current = null;
-    history.replaceState(null, '', location.pathname);
-    map.closePopup();
-    countryLayer.setStyle(baseStyle);
-    showCities([]);
-    map.flyTo([30, 15], 2, { duration: 0.9 });
-    renderCrumbs(); renderChips(); tick();
-  }
-
-  // ── Live local time and time zone
-  const HOME_TZ = 'Europe/Prague';
+  // ── Local time and time zone
   function timeIn(tz) {
     const d = new Date();
     try {
       const time = d.toLocaleTimeString('en-GB', { timeZone: tz, hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
-      const day = d.toLocaleDateString('en-GB', { timeZone: tz, weekday: 'short', day: 'numeric', month: 'short' });
-      const part = (opt) => (new Intl.DateTimeFormat('en-US', Object.assign({ timeZone: tz }, opt)).formatToParts(d).find(p => p.type === 'timeZoneName') || {}).value || '';
+      const day = d.toLocaleDateString('en-GB', { timeZone: tz, weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+      const part = opt => (new Intl.DateTimeFormat('en-US', Object.assign({ timeZone: tz }, opt)).formatToParts(d).find(p => p.type === 'timeZoneName') || {}).value || '';
       const abbr = part({ timeZoneName: 'short' });
-      let off = ''; try { off = part({ timeZoneName: 'longOffset' }).replace('GMT', 'UTC') || 'UTC'; } catch (e) {}
-      if (off === 'UTC' || off === '') off = 'UTC±00:00';
+      let off = ''; try { off = part({ timeZoneName: 'longOffset' }).replace('GMT', 'UTC'); } catch (e) {}
+      if (!off || off === 'UTC') off = 'UTC±00:00';
       return { time, day, abbr: /^GMT|^UTC/.test(abbr) ? '' : abbr, off, tz };
     } catch (e) { return null; }
   }
-  const tzLabel = t => t.tz.split('/').pop().replace(/_/g, ' ');
-  function clockHtml(label, t) {
-    return '<span class="clk"><span class="clk-l">' + esc(label) + '</span> <b>' + t.time + '</b> <span class="clk-z">' +
-      (t.abbr ? esc(t.abbr) + ' · ' : '') + esc(t.off) + ' · ' + esc(t.day) + '</span></span>';
-  }
-  const clock = document.getElementById('mapClock');
+  const zoneLine = t => (t.abbr ? esc(t.abbr) + ' · ' : '') + esc(t.off);
   function tick() {
-    if (clock) {
-      let h = '🕐 ';
-      if (!current) {
-        const home = timeIn(HOME_TZ), you = timeIn(Intl.DateTimeFormat().resolvedOptions().timeZone);
-        h += clockHtml('Prague', home);
-        if (you && you.tz !== HOME_TZ) h += clockHtml('Your time', you);
-      } else {
-        const zones = [];
-        citiesIn(current).forEach(c => { if (c.tz && !zones.includes(c.tz)) zones.push(c.tz); });
-        h += zones.length
-          ? zones.map(z => { const t = timeIn(z); return t ? clockHtml(zones.length > 1 ? tzLabel(t) : current, t) : ''; }).join('')
-          : '<span class="clk-z">No time zone set</span>';
-      }
-      clock.innerHTML = h;
-    }
-    document.querySelectorAll('.pop-time[data-tz]').forEach(el => {
-      const t = timeIn(el.dataset.tz);
-      if (t) el.innerHTML = '🕐 <b>' + t.time + '</b> ' + (t.abbr ? esc(t.abbr) + ' · ' : '') + esc(t.off) + '<br><span>' + esc(t.day) + ' · ' + esc(t.tz) + '</span>';
+    document.querySelectorAll('[data-clock]').forEach(el => {
+      const t = timeIn(el.dataset.clock); if (!t) return;
+      el.innerHTML = '<b>' + t.time + '</b><span>' + zoneLine(t) + '<br>' + esc(t.day) + '</span>';
     });
   }
   setInterval(tick, 1000);
+  const clockBox = (label, tz) => '<div class="pclock"><div class="pclock-l">' + esc(label) + '</div><div class="pclock-t" data-clock="' + esc(tz) + '"></div><div class="pclock-z">' + esc(tz) + '</div></div>';
+  const badge = t => '<span class="tbadge" style="--c:' + TYPES[t].color + '">' + TYPES[t].label + '</span>';
+
+  // ── Right-hand panel
+  function panelWorld() {
+    const n = { institute: 0, official: 0, personal: 0 };
+    cities.forEach(c => n[c.type]++);
+    const you = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    const list = Array.from(countries).sort().map(name => {
+      const t = countryType(name);
+      if (!t) return '';
+      return '<button class="plist-item" data-country="' + esc(name) + '"><i style="background:' + TYPES[t].color + '"></i>' + esc(name) +
+        '<span>' + citiesIn(name).length + '</span></button>';
+    }).join('');
+    panel.innerHTML = '<div class="ptitle">🌍 World</div>' +
+      '<div class="pclocks">' + clockBox('Prague (institute)', 'Europe/Prague') + (you && you !== 'Europe/Prague' ? clockBox('Your time', you) : '') + '</div>' +
+      '<div class="pcounts"><span style="--c:' + TYPES.institute.color + '"><b>' + n.institute + '</b> institute</span><span style="--c:' + TYPES.official.color + '"><b>' + n.official +
+      '</b> official</span><span style="--c:' + TYPES.personal.color + '"><b>' + n.personal + '</b> vacation</span></div>' +
+      '<div class="psub">Countries</div><div class="plist">' + list + '</div>';
+    panel.querySelectorAll('[data-country]').forEach(b => b.addEventListener('click', () => selectCountry(b.dataset.country)));
+    tick();
+  }
+
+  function panelCountry(name) {
+    const cs = citiesIn(name);
+    const zones = []; cs.forEach(c => { if (c.tz && !zones.includes(c.tz)) zones.push(c.tz); });
+    panel.innerHTML = '<div class="ptitle">' + esc(name) + '</div>' +
+      '<div class="pclocks">' + zones.map(z => clockBox(zones.length > 1 ? z.split('/').pop().replace(/_/g, ' ') : 'Local time', z)).join('') + '</div>' +
+      '<div class="psub">Cities</div><div class="plist">' + cs.map((c, i) =>
+        '<button class="plist-item" data-city="' + i + '"><i style="background:' + TYPES[c.type].color + '"></i>' + esc(c.name.replace(/, [^,]+$/, '')) +
+        (c.trips.length ? '<span>📷</span>' : '') + '</button>').join('') + '</div>' +
+      (cs.length ? '' : '<p class="pnote">Nothing to show with the current filters.</p>');
+    panel.querySelectorAll('[data-city]').forEach(b => b.addEventListener('click', () => selectCity(cs[+b.dataset.city], true)));
+    tick();
+  }
+
+  function gEmbed(c, kind) {
+    return 'https://maps.google.com/maps?q=' + c.lat + ',' + c.lng + '&t=' + kind + '&z=' + (kind === 'k' ? 16 : 14) + '&hl=en&output=embed';
+  }
+  function panelCity(c) {
+    const T = TYPES[c.type];
+    let h = '<button class="pback" data-back>← ' + esc(c.country) + '</button>' +
+      '<div class="ptitle">' + esc(c.name) + '</div>' + badge(c.type) +
+      (c.tz ? '<div class="pclocks">' + clockBox('Local time', c.tz) + '</div>' : '');
+    if (c.events.length) h += '<ul class="pevents">' + c.events.map(e => '<li>' + esc(e) + '</li>').join('') + '</ul>';
+    c.trips.forEach(t => {
+      h += '<div class="psub">📷 ' + esc(t.title) + ' · ' + esc(t.date) + '</div><div class="pthumbs">' + t.photos.map((ph, i) => {
+        const enc = /\.enc(\?|$)/.test(ph.src);
+        return enc
+          ? '<img class="locked-img" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-enc="' + esc(ph.src) + '" alt="" draggable="false" data-trip="' + esc(t.id) + '" data-i="' + i + '">'
+          : '<img src="' + esc(ph.src) + '" alt="" draggable="false" data-trip="' + esc(t.id) + '" data-i="' + i + '">';
+      }).join('') + '</div><a class="plink" href="' + esc(t.url) + '">Open trip page →</a>';
+    });
+    h += '<div class="gmap"><div class="gmap-tabs"><button data-g="m" class="on">Google Map</button><button data-g="k">Satellite</button></div>' +
+      '<iframe loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="' + gEmbed(c, 'm') + '" title="Google map of ' + esc(c.name) + '"></iframe></div>' +
+      '<div class="pbtns">' +
+      '<a class="btn-glass" target="_blank" rel="noopener" href="https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=' + c.lat + ',' + c.lng + '">🚶 Street View</a>' +
+      '<a class="btn-glass" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=' + c.lat + ',' + c.lng + '">Google Maps ↗</a>' +
+      '<a class="btn-glass" target="_blank" rel="noopener" href="https://maps.apple.com/?ll=' + c.lat + ',' + c.lng + '&q=' + encodeURIComponent(c.name) + '&t=h">Apple Maps ↗</a></div>';
+    panel.innerHTML = h;
+    panel.querySelector('[data-back]').addEventListener('click', () => selectCountry(c.country));
+    panel.querySelectorAll('[data-g]').forEach(b => b.addEventListener('click', () => {
+      panel.querySelector('.gmap iframe').src = gEmbed(c, b.dataset.g);
+      panel.querySelectorAll('[data-g]').forEach(x => x.classList.toggle('on', x === b));
+    }));
+    panel.querySelectorAll('img[data-trip]').forEach(im => im.addEventListener('click', () => {
+      const t = c.trips.find(x => x.id === im.dataset.trip);
+      if (t && window.openLightbox) window.openLightbox(t.photos, +im.dataset.i);
+    }));
+    window.PhotoLock.hydrate(panel);
+    tick();
+    if (window.innerWidth < 900) panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  // ── Pins
+  function pinIcon(c, active) {
+    return L.divIcon({
+      className: 'map-pin2' + (c.trips.length ? ' has-photos' : '') + (active ? ' active' : ''),
+      html: '<span style="background:' + TYPES[c.type].color + '"></span>',
+      iconSize: [18, 18], iconAnchor: [9, 9]
+    });
+  }
+  function drawPins(list) {
+    cityLayer.clearLayers();
+    list.forEach(c => {
+      c.marker = L.marker([c.lat, c.lng], { icon: pinIcon(c, c === currentCity), zIndexOffset: c.trips.length ? 1000 : 0, riseOnHover: true })
+        .bindTooltip(esc(c.name) + ' · ' + TYPES[c.type].label + (c.trips.length ? ' · 📷' : ''), { direction: 'top', offset: [0, -8], className: 'map-tip' })
+        .on('click', () => selectCity(c, false));
+      cityLayer.addLayer(c.marker);
+    });
+  }
+
+  function renderCrumbs() {
+    let h = '<button class="crumb" data-world>🌍 World</button>';
+    if (current) h += '<span class="crumb-sep">›</span><button class="crumb" data-cty>' + esc(current) + '</button>';
+    if (currentCity) h += '<span class="crumb-sep">›</span><span class="crumb crumb-on">' + esc(currentCity.name.replace(/, [^,]+$/, '')) + '</span>';
+    crumbs.innerHTML = h;
+    crumbs.querySelector('[data-world]').addEventListener('click', showWorld);
+    const ct = crumbs.querySelector('[data-cty]'); if (ct) ct.addEventListener('click', () => selectCountry(current));
+  }
+
+  function selectCountry(name, keepView) {
+    current = name; currentCity = null;
+    history.replaceState(null, '', '#' + encodeURIComponent(name));
+    countryLayer.setStyle(styleFor);
+    drawPins(citiesIn(name));
+    const b = countryBounds(name);
+    if (b && !keepView) map.flyToBounds(b, { padding: [30, 30], maxZoom: 7, duration: 0.9 });
+    renderCrumbs(); panelCountry(name);
+  }
+  function selectCity(c, fly) {
+    if (current !== c.country) { current = c.country; countryLayer.setStyle(styleFor); drawPins(citiesIn(c.country)); }
+    currentCity = c;
+    cityLayer.eachLayer(m => { const cc = cities.find(x => x.marker === m); if (cc) m.setIcon(pinIcon(cc, cc === c)); });
+    if (fly) map.flyTo([c.lat, c.lng], Math.max(map.getZoom(), 9), { duration: 0.8 });
+    renderCrumbs(); panelCity(c);
+  }
+  function showWorld() {
+    current = null; currentCity = null;
+    history.replaceState(null, '', location.pathname);
+    countryLayer.setStyle(styleFor);
+    drawPins(cities.filter(visible));
+    fitWorld(true);
+    renderCrumbs(); panelWorld();
+  }
+
+  function fitWorld(fly) {
+    const pts = cities.filter(visible).map(c => [c.lat, c.lng]);
+    if (!pts.length) return map.setView([30, 15], 2);
+    const b = L.latLngBounds(pts).pad(0.08);
+    fly ? map.flyToBounds(b, { duration: 0.9, maxZoom: 4 }) : map.fitBounds(b, { maxZoom: 4 });
+  }
+  // Country outlines are coarse, so fade them out once you zoom in to city level
+  map.createPane('countries').style.zIndex = 350;
+  map.on('zoomend', () => { map.getPane('countries').style.opacity = map.getZoom() >= 7 ? 0 : map.getZoom() >= 6 ? 0.5 : 1; });
+
+  // ── Filters
+  document.querySelectorAll('#mapFilters input').forEach(cb => cb.addEventListener('change', () => {
+    show[cb.value] = cb.checked;
+    if (!countryLayer) return;
+    countryLayer.setStyle(styleFor);
+    if (currentCity && !visible(currentCity)) currentCity = null;
+    if (current) { drawPins(citiesIn(current)); currentCity ? panelCity(currentCity) : panelCountry(current); }
+    else { drawPins(cities.filter(visible)); panelWorld(); }
+    stats();
+  }));
 
   function stats() {
-    const box = document.getElementById('mapStats');
-    if (!box) return;
-    const nEvents = cities.reduce((a, c) => a + c.events.length, 0);
-    const nPhotos = (D.trips || []).reduce((a, t) => a + t.photos.length, 0);
-    box.innerHTML = '<span><b>' + visited.size + '</b> countries</span><span><b>' + cities.length + '</b> cities</span>' +
-      '<span><b>' + nEvents + '</b> meetings &amp; visits</span><span><b>' + nPhotos + '</b> photos</span>';
+    const box = document.getElementById('mapStats'); if (!box) return;
+    const vis = cities.filter(visible);
+    const nC = new Set(vis.map(c => c.country)).size;
+    const nE = vis.reduce((a, c) => a + c.events.length, 0);
+    const nP = vis.reduce((a, c) => a + c.trips.reduce((b, t) => b + t.photos.length, 0), 0);
+    box.innerHTML = '<span><b>' + nC + '</b> countries</span><span><b>' + vis.length + '</b> cities</span>' +
+      '<span><b>' + nE + '</b> meetings &amp; visits</span><span><b>' + nP + '</b> photos</span>';
   }
 
   fetch(D.geojson).then(r => r.json()).then(geo => {
     countryLayer = L.geoJSON(geo, {
-      style: baseStyle,
+      pane: 'countries',
+      style: styleFor,
       onEachFeature: (f, layer) => {
         const n = f.properties.name;
         layersByCountry[n] = layer;
-        if (!visited.has(n)) { layer.options.interactive = false; return; }
-        const k = citiesIn(n).length;
-        layer.bindTooltip('<b>' + esc(n) + '</b>' + (k ? '<br>' + k + (k > 1 ? ' cities' : ' city') : ''), { sticky: true, className: 'map-tip' });
-        layer.on('mouseover', () => { if (n !== current) layer.setStyle({ fillOpacity: 0.65 }); });
-        layer.on('mouseout', () => { if (n !== current) layer.setStyle({ fillOpacity: current ? 0 : 0.4 }); });
-        layer.on('click', e => { L.DomEvent.stopPropagation(e); selectCountry(n); });
+        if (!countries.has(n)) return;
+        layer.bindTooltip(() => {
+          const cs = citiesIn(n), k = {};
+          cs.forEach(c => k[c.type] = (k[c.type] || 0) + 1);
+          return '<b>' + esc(n) + '</b><br>' + Object.keys(k).map(t => k[t] + ' ' + TYPES[t].label.toLowerCase()).join(', ');
+        }, { sticky: true, className: 'map-tip' });
+        layer.on('mouseover', () => { if (n !== current && countryType(n)) layer.setStyle({ fillOpacity: current ? 0.2 : 0.6 }); });
+        layer.on('mouseout', () => layer.setStyle(styleFor(f)));
+        layer.on('click', e => { if (!countryType(n)) return; L.DomEvent.stopPropagation(e); selectCountry(n); });
       }
     }).addTo(map);
-    countryLayer.bringToBack();
+    drawPins(cities.filter(visible));
+    fitWorld(false);
 
     // Deep links: /map/#India, or /map/#trip-id from a trip page
     const h = decodeURIComponent(location.hash.slice(1));
     const trip = (D.trips || []).find(t => t.id === h);
-    if (trip && trip.country) {
-      selectCountry(trip.country);
-      map.once('moveend', () => { const c = byName[trip.city]; if (c && c.marker) c.marker.openPopup(); });
-    } else if (visited.has(h)) selectCountry(h);
-    else { renderCrumbs(); renderChips(); }
+    if (trip && byName[trip.city]) { selectCountry(trip.country); selectCity(byName[trip.city], false); }
+    else if (countries.has(h)) selectCountry(h);
+    else { renderCrumbs(); panelWorld(); }
   });
-  stats(); tick();
+  stats();
 })();

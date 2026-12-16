@@ -1,27 +1,33 @@
 # ─────────────────────────────────────────────────────────────
-#  Places shown on the Travel Map (in addition to your trips).
-#  Clicking a country on the map zooms in to these cities.
-#  Trips in the _trips folder are added on their own: if a trip's
-#  "city" is the same as a name here, its photos appear on that
-#  city's pin; otherwise the trip gets its own pin.
+#  Places shown on the Travel Map.
 #
-#  To add a place: copy a block, change the name, country (same
-#  spelling as in _data/countries.yml), lat/lng (right-click a
-#  spot in Google Maps to copy them), timezone (e.g. Europe/Paris,
-#  Asia/Tokyo, America/New_York) and events.
+#  type:      institute | official | personal
+#               institute = my home institute (gold)
+#               official  = official visits, conferences, meetings (blue)
+#               personal  = vacations and personal trips (green)
+#  country:   same spelling as in _data/countries.yml
+#  lat / lng: right-click the spot in Google Maps to copy them
+#  timezone:  e.g. Europe/Paris, Asia/Tokyo, America/New_York
+#  events:    optional list of what happened there
+#
+#  Trips with photos live in the _trips folder. If a trip's "city"
+#  is the same as a name here, its photos appear on that pin.
 # ─────────────────────────────────────────────────────────────
 
+# ── Home institute ───────────────────────────────────────────
 - name: Prague, Czechia
+  type: institute
   country: Czechia
   timezone: Europe/Prague
   lat: 50.0410
   lng: 14.4771
-  kind: home
   events:
-    - Institute of Atmospheric Physics CAS (home institute)
-    - Space Physics Seminars, 2025 and 2026
+    - Institute of Atmospheric Physics, Czech Academy of Sciences
+    - Department of Space Physics
 
+# ── Official visits & conferences ────────────────────────────
 - name: San Francisco, CA, USA
+  type: official
   country: United States of America
   timezone: America/Los_Angeles
   lat: 37.7840
@@ -30,15 +36,8 @@
     - AGU Fall Meeting 2026
     - AGU Fall Meeting 2023
 
-- name: Taipei, Taiwan
-  country: Taiwan
-  timezone: Asia/Taipei
-  lat: 25.0260
-  lng: 121.5276
-  events:
-    - Invited talks at NTNU, Nov 2026
-
 - name: New Orleans, LA, USA
+  type: official
   country: United States of America
   timezone: America/Chicago
   lat: 29.9420
@@ -46,7 +45,36 @@
   events:
     - AGU Fall Meeting 2025
 
+- name: Laurel, MD, USA
+  type: official
+  country: United States of America
+  timezone: America/New_York
+  lat: 39.1677
+  lng: -76.8976
+  events:
+    - Johns Hopkins University Applied Physics Laboratory, 2024
+
+- name: Iowa City, IA, USA
+  type: official
+  country: United States of America
+  timezone: America/Chicago
+  lat: 41.6611
+  lng: -91.5302
+  events:
+    - Official visit
+
+- name: Taipei, Taiwan
+  type: official
+  country: Taiwan
+  timezone: Asia/Taipei
+  lat: 25.0260
+  lng: 121.5276
+  events:
+    - Research visit, National Taiwan Normal University, Nov–Dec 2026
+    - Invited talks at NTNU, Nov 2026
+
 - name: London, UK
+  type: official
   country: United Kingdom
   timezone: Europe/London
   lat: 51.5072
@@ -55,6 +83,7 @@
     - M-MATISSE Community Workshop 2025
 
 - name: Vienna, Austria
+  type: official
   country: Austria
   timezone: Europe/Vienna
   lat: 48.2343
@@ -65,31 +94,8 @@
     - EGU General Assembly 2023
     - EGU General Assembly 2022
 
-- name: Laurel, MD, USA
-  country: United States of America
-  timezone: America/New_York
-  lat: 39.1677
-  lng: -76.8976
-  events:
-    - Johns Hopkins University APL, 2024
-
-- name: Busan, South Korea
-  country: South Korea
-  timezone: Asia/Seoul
-  lat: 35.1690
-  lng: 129.1360
-  events:
-    - 45th COSPAR Scientific Assembly 2024
-
-- name: New York, USA
-  country: United States of America
-  timezone: America/New_York
-  lat: 40.8054
-  lng: -73.9654
-  events:
-    - MUAN/MAVEN PSG Joint Science Meeting, NASA GISS, 2023
-
 - name: Coimbra, Portugal
+  type: official
   country: Portugal
   timezone: Europe/Lisbon
   lat: 40.2033
@@ -97,15 +103,8 @@
   events:
     - Iberian Space Science Summer School 2023
 
-- name: Chicago, IL, USA
-  country: United States of America
-  timezone: America/Chicago
-  lat: 41.8517
-  lng: -87.6160
-  events:
-    - AGU Fall Meeting 2022
-
 - name: Athens, Greece
+  type: official
   country: Greece
   timezone: Europe/Athens
   lat: 37.9838
@@ -113,15 +112,8 @@
   events:
     - 44th COSPAR Scientific Assembly 2022
 
-- name: Pasadena, CA, USA
-  country: United States of America
-  timezone: America/Los_Angeles
-  lat: 34.1478
-  lng: -118.1445
-  events:
-    - 42nd COSPAR Scientific Assembly 2018
-
 - name: Bengaluru, India
+  type: official
   country: India
   timezone: Asia/Kolkata
   lat: 12.9716
@@ -132,6 +124,7 @@
     - National Conference on Radiation Physics 2017
 
 - name: Pune, India
+  type: official
   country: India
   timezone: Asia/Kolkata
   lat: 18.5204
@@ -140,6 +133,7 @@
     - 20th National Space Science Symposium 2019
 
 - name: Kadapa, India
+  type: official
   country: India
   timezone: Asia/Kolkata
   lat: 14.4673
@@ -148,6 +142,7 @@
     - 4th Andhra Pradesh Science Congress 2018
 
 - name: Varanasi, India
+  type: official
   country: India
   timezone: Asia/Kolkata
   lat: 25.3176
@@ -156,6 +151,7 @@
     - Tropical Meteorology Symposium 2018
 
 - name: Ahmedabad, India
+  type: official
   country: India
   timezone: Asia/Kolkata
   lat: 23.0225
@@ -164,6 +160,7 @@
     - INTROMET 2017
 
 - name: Tirupati, India
+  type: official
   country: India
   timezone: Asia/Kolkata
   lat: 13.6288
@@ -171,18 +168,94 @@
   events:
     - UPCAR Workshop 2017
 
+# ── Personal trips & vacations ───────────────────────────────
+- name: Honolulu, Hawaii, USA
+  type: personal
+  country: United States of America
+  timezone: Pacific/Honolulu
+  lat: 21.3069
+  lng: -157.8583
+
+- name: Washington, DC, USA
+  type: personal
+  country: United States of America
+  timezone: America/New_York
+  lat: 38.8899
+  lng: -77.0091
+
+- name: Chicago, IL, USA
+  type: personal
+  country: United States of America
+  timezone: America/Chicago
+  lat: 41.8781
+  lng: -87.6298
+
 - name: Paris, France
+  type: personal
   country: France
   timezone: Europe/Paris
-  lat: 48.8566
-  lng: 2.3522
-  events:
-    - Visited
+  lat: 48.8584
+  lng: 2.2945
+
+- name: Budapest, Hungary
+  type: personal
+  country: Hungary
+  timezone: Europe/Budapest
+  lat: 47.4979
+  lng: 19.0402
+
+- name: Bratislava, Slovakia
+  type: personal
+  country: Slovakia
+  timezone: Europe/Bratislava
+  lat: 48.1486
+  lng: 17.1077
+
+- name: Zurich, Switzerland
+  type: personal
+  country: Switzerland
+  timezone: Europe/Zurich
+  lat: 47.3769
+  lng: 8.5417
+
+- name: Rome, Italy
+  type: personal
+  country: Italy
+  timezone: Europe/Rome
+  lat: 41.8902
+  lng: 12.4922
+
+- name: Bari, Italy
+  type: personal
+  country: Italy
+  timezone: Europe/Rome
+  lat: 41.1171
+  lng: 16.8719
+
+- name: Venice, Italy
+  type: personal
+  country: Italy
+  timezone: Europe/Rome
+  lat: 45.4408
+  lng: 12.3155
+
+- name: Frankfurt, Germany
+  type: personal
+  country: Germany
+  timezone: Europe/Berlin
+  lat: 50.1109
+  lng: 8.6821
+
+- name: Brno, Czechia
+  type: personal
+  country: Czechia
+  timezone: Europe/Prague
+  lat: 49.1951
+  lng: 16.6068
 
 - name: Tokyo, Japan
+  type: personal
   country: Japan
   timezone: Asia/Tokyo
   lat: 35.6762
   lng: 139.6503
-  events:
-    - Visited

@@ -4,7 +4,7 @@ layout: default
 <article class="section">
   <a class="back-link" href="{{ '/trips/' | relative_url }}">← All trips</a>
   <div class="sec-top">
-    <div class="sec-kicker">{{ page.date | date: "%B %Y" }}</div>
+    <div class="sec-kicker">{{ page.date | date: "%-d %B %Y" }}</div>
     <h2>{{ page.title }}</h2>
     <div class="page-meta">📍 {{ page.location }}{% if page.lat %} · <a href="{{ '/map/' | relative_url }}#{{ page.slug }}">show on map</a>{% endif %}</div>
   </div>
