@@ -258,7 +258,7 @@ async function fetchCitationCount(doi) {
       const [x, y] = toXY(p);
       ctx.beginPath(); ctx.arc(x, y, rr, 0, 7); ctx.fillStyle = col; ctx.fill();
       if (hover && hover.name === name) { ctx.strokeStyle = 'white'; ctx.lineWidth = 1.5; ctx.stroke(); }
-      ctx.fillStyle = 'rgba(240,236,228,0.85)'; ctx.font = '13px "Nunito Sans", sans-serif';
+      ctx.fillStyle = 'rgba(240,236,228,0.85)'; ctx.font = '11px "Nunito Sans", sans-serif';
       ctx.fillText(name, x + rr + 4, y + 4);
       hits.push({ name, x, y, r: rr + 6, kind: 'planet' });
       // spacecraft orbiting this planet
@@ -309,6 +309,15 @@ async function fetchCitationCount(doi) {
   }
   window.addEventListener('resize', size);
   size(); requestAnimationFrame(loop);
+})();
+
+/* ── Grant projects count (rows under the Grant Projects heading) ── */
+(function () {
+  const h = document.getElementById('projects'), out = document.getElementById('gProj');
+  if (!h || !out) return;
+  let n = 0;
+  for (let el = h.nextElementSibling; el && !el.matches('h3'); el = el.nextElementSibling) if (el.classList.contains('cv-row')) n++;
+  out.textContent = n;
 })();
 
 /* ── Navigation & Reveal Observer ── */
