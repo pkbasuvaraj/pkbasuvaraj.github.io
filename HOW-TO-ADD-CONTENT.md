@@ -25,6 +25,8 @@ date: 2026-12-07
 location: "San Francisco, CA, USA"
 city: "San Francisco, CA, USA"     # same as a name in _data/places.yml to share its map pin
 country: United States of America   # same spelling as in _data/countries.yml
+type: official                      # official or personal (vacation)
+timezone: America/Los_Angeles
 lat: 37.7840
 lng: -122.4010
 cover: /photos/locked/agu-2026/poster.jpg.enc
@@ -69,8 +71,9 @@ Your text here. Add a picture anywhere with:
 
 - Countries you have visited are listed in `_data/countries.yml`. They light up
   on the Travel Map; clicking one zooms in to its cities.
-- Cities (conferences and visits) are listed in `_data/places.yml`. Copy a block
-  and change the name, `country`, `lat`, `lng` and events.
+- Cities are listed in `_data/places.yml`. Copy a block and change the name,
+  `type` (institute, official or personal), `country`, `timezone`, `lat`, `lng`
+  and events. Gold = institute, blue = official, green = vacation.
 
 ## Change the sidebar
 

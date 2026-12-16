@@ -8,23 +8,30 @@ leaflet: true
   <div class="sec-top">
     <div class="sec-kicker">Around the world</div>
     <h2>Travel <em>Map</em></h2>
-    <div class="page-meta">Click a highlighted country to zoom in to the cities I've been to, then click a city to see its photos and local time. Switch between Map, Satellite and Dark views at the top right of the map.</div>
+    <div class="page-meta">Click a country to zoom in, then a city to see its photos, local time and a live Google map with satellite and Street View.</div>
   </div>
 
-  <div class="glass-panel map-wrap">
-    <div class="map-bar">
-      <div class="crumbs" id="mapCrumbs"></div>
-      <div class="map-clock" id="mapClock"></div>
-      <div class="map-legend">
-        <span class="legend"><i class="dot dot-trip"></i>Photos</span>
-        <span class="legend"><i class="dot dot-place"></i>Conferences &amp; visits</span>
-        <span class="legend"><i class="dot dot-home"></i>Home</span>
-      </div>
+  <div class="map-toolbar glass-panel">
+    <div class="filters" id="mapFilters">
+      <label class="flt flt-institute"><input type="checkbox" value="institute" checked><i></i>Institute</label>
+      <label class="flt flt-official"><input type="checkbox" value="official" checked><i></i>Official visits</label>
+      <label class="flt flt-personal"><input type="checkbox" value="personal" checked><i></i>Vacations</label>
     </div>
-    <div id="travelMap"></div>
+    <div class="base-switch" id="baseSwitch">
+      <button data-base="street" class="on">Map</button>
+      <button data-base="satellite">Satellite</button>
+      <button data-base="dark">Dark</button>
+    </div>
   </div>
 
-  <div class="chip-row" id="mapChips"></div>
+  <div class="map-layout">
+    <div class="glass-panel map-wrap">
+      <div class="map-bar"><div class="crumbs" id="mapCrumbs"></div></div>
+      <div id="travelMap"></div>
+    </div>
+    <aside class="glass-panel map-panel" id="mapPanel"></aside>
+  </div>
+
   <div class="map-stats" id="mapStats"></div>
 </section>
 
@@ -35,7 +42,7 @@ window.MAP_DATA = {
   places: {{ site.data.places | jsonify }},
   trips: [
     {% for t in site.trips %}{% if t.lat %}{
-      id: {{ t.slug | jsonify }}, title: {{ t.title | jsonify }},
+      id: {{ t.slug | jsonify }}, title: {{ t.title | jsonify }}, type: {{ t.type | default: "official" | jsonify }},
       city: {{ t.city | default: t.location | jsonify }}, country: {{ t.country | jsonify }}, timezone: {{ t.timezone | jsonify }},
       date: {{ t.date | date: "%B %Y" | jsonify }}, lat: {{ t.lat }}, lng: {{ t.lng }},
       url: {{ t.url | relative_url | jsonify }},
