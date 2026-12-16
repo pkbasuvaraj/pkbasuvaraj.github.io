@@ -1058,20 +1058,24 @@ document.querySelectorAll('.cite-badge').forEach(async (badge) => {
 /* ── Accurate Visitor Counter ── */
 (async function() {
   const visitEl = document.getElementById('visitCount');
+  const base = 'https://hits.sh/pkbasuvaraj.github.io';
+  // Record this visit on every page load (the .svg endpoint increments the count),
+  // and wait for it (up to 3 s) so the number shown below includes this visit.
+  await new Promise(resolve => {
+    const img = new Image();
+    img.onload = img.onerror = resolve;
+    setTimeout(resolve, 3000);
+    img.src = base + '.svg?nocache=' + Date.now();
+  });
   try {
-    const res = await fetch('https://hits.sh/pkbasuvaraj.github.io.json?nocache=' + Date.now());
-    if (res.ok) {
-      const data = await res.json();
-      if (data && data.count) {
-        visitEl.textContent = Number(data.count).toLocaleString();
-        return;
-      }
-    }
-    throw new Error();
+    const res = await fetch(base + '.json?nocache=' + Date.now());
+    if (!res.ok) throw new Error();
+    const data = await res.json();
+    if (!data || !data.count) throw new Error();
+    visitEl.textContent = Number(data.count).toLocaleString();
   } catch (e) {
     visitEl.textContent = 'Active';
   }
-  new Image().src = 'https://hits.sh/pkbasuvaraj.github.io.svg';
 })();
 
 /* ── Navigation & Reveal Observer ── */
