@@ -8,12 +8,13 @@ leaflet: true
   <div class="sec-top">
     <div class="sec-kicker">Around the world</div>
     <h2>Travel <em>Map</em></h2>
-    <div class="page-meta">Click a highlighted country to zoom in to the cities I've been to, then click a city to see its photos.</div>
+    <div class="page-meta">Click a highlighted country to zoom in to the cities I've been to, then click a city to see its photos and local time. Switch between Map, Satellite and Dark views at the top right of the map.</div>
   </div>
 
   <div class="glass-panel map-wrap">
     <div class="map-bar">
       <div class="crumbs" id="mapCrumbs"></div>
+      <div class="map-clock" id="mapClock"></div>
       <div class="map-legend">
         <span class="legend"><i class="dot dot-trip"></i>Photos</span>
         <span class="legend"><i class="dot dot-place"></i>Conferences &amp; visits</span>
@@ -35,7 +36,7 @@ window.MAP_DATA = {
   trips: [
     {% for t in site.trips %}{% if t.lat %}{
       id: {{ t.slug | jsonify }}, title: {{ t.title | jsonify }},
-      city: {{ t.city | default: t.location | jsonify }}, country: {{ t.country | jsonify }},
+      city: {{ t.city | default: t.location | jsonify }}, country: {{ t.country | jsonify }}, timezone: {{ t.timezone | jsonify }},
       date: {{ t.date | date: "%B %Y" | jsonify }}, lat: {{ t.lat }}, lng: {{ t.lng }},
       url: {{ t.url | relative_url | jsonify }},
       photos: [{% for ph in t.photos %}{ src: {{ ph.file | relative_url | jsonify }}, caption: {{ ph.caption | default: t.title | jsonify }} }{% unless forloop.last %},{% endunless %}{% endfor %}]

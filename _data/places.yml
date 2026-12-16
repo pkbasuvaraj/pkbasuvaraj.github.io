@@ -7,11 +7,13 @@
 #
 #  To add a place: copy a block, change the name, country (same
 #  spelling as in _data/countries.yml), lat/lng (right-click a
-#  spot in Google Maps to copy them) and events.
+#  spot in Google Maps to copy them), timezone (e.g. Europe/Paris,
+#  Asia/Tokyo, America/New_York) and events.
 # ─────────────────────────────────────────────────────────────
 
 - name: Prague, Czechia
   country: Czechia
+  timezone: Europe/Prague
   lat: 50.0410
   lng: 14.4771
   kind: home
@@ -21,6 +23,7 @@
 
 - name: San Francisco, CA, USA
   country: United States of America
+  timezone: America/Los_Angeles
   lat: 37.7840
   lng: -122.4010
   events:
@@ -29,6 +32,7 @@
 
 - name: Taipei, Taiwan
   country: Taiwan
+  timezone: Asia/Taipei
   lat: 25.0260
   lng: 121.5276
   events:
@@ -36,6 +40,7 @@
 
 - name: New Orleans, LA, USA
   country: United States of America
+  timezone: America/Chicago
   lat: 29.9420
   lng: -90.0660
   events:
@@ -43,6 +48,7 @@
 
 - name: London, UK
   country: United Kingdom
+  timezone: Europe/London
   lat: 51.5072
   lng: -0.1276
   events:
@@ -50,6 +56,7 @@
 
 - name: Vienna, Austria
   country: Austria
+  timezone: Europe/Vienna
   lat: 48.2343
   lng: 16.4146
   events:
@@ -60,6 +67,7 @@
 
 - name: Laurel, MD, USA
   country: United States of America
+  timezone: America/New_York
   lat: 39.1677
   lng: -76.8976
   events:
@@ -67,6 +75,7 @@
 
 - name: Busan, South Korea
   country: South Korea
+  timezone: Asia/Seoul
   lat: 35.1690
   lng: 129.1360
   events:
@@ -74,6 +83,7 @@
 
 - name: New York, USA
   country: United States of America
+  timezone: America/New_York
   lat: 40.8054
   lng: -73.9654
   events:
@@ -81,6 +91,7 @@
 
 - name: Coimbra, Portugal
   country: Portugal
+  timezone: Europe/Lisbon
   lat: 40.2033
   lng: -8.4103
   events:
@@ -88,6 +99,7 @@
 
 - name: Chicago, IL, USA
   country: United States of America
+  timezone: America/Chicago
   lat: 41.8517
   lng: -87.6160
   events:
@@ -95,6 +107,7 @@
 
 - name: Athens, Greece
   country: Greece
+  timezone: Europe/Athens
   lat: 37.9838
   lng: 23.7275
   events:
@@ -102,6 +115,7 @@
 
 - name: Pasadena, CA, USA
   country: United States of America
+  timezone: America/Los_Angeles
   lat: 34.1478
   lng: -118.1445
   events:
@@ -109,6 +123,7 @@
 
 - name: Bengaluru, India
   country: India
+  timezone: Asia/Kolkata
   lat: 12.9716
   lng: 77.5946
   events:
@@ -118,6 +133,7 @@
 
 - name: Pune, India
   country: India
+  timezone: Asia/Kolkata
   lat: 18.5204
   lng: 73.8567
   events:
@@ -125,6 +141,7 @@
 
 - name: Kadapa, India
   country: India
+  timezone: Asia/Kolkata
   lat: 14.4673
   lng: 78.8242
   events:
@@ -132,6 +149,7 @@
 
 - name: Varanasi, India
   country: India
+  timezone: Asia/Kolkata
   lat: 25.3176
   lng: 82.9739
   events:
@@ -139,6 +157,7 @@
 
 - name: Ahmedabad, India
   country: India
+  timezone: Asia/Kolkata
   lat: 23.0225
   lng: 72.5714
   events:
@@ -146,6 +165,7 @@
 
 - name: Tirupati, India
   country: India
+  timezone: Asia/Kolkata
   lat: 13.6288
   lng: 79.4192
   events:
@@ -153,6 +173,7 @@
 
 - name: Paris, France
   country: France
+  timezone: Europe/Paris
   lat: 48.8566
   lng: 2.3522
   events:
@@ -160,6 +181,7 @@
 
 - name: Tokyo, Japan
   country: Japan
+  timezone: Asia/Tokyo
   lat: 35.6762
   lng: 139.6503
   events:
