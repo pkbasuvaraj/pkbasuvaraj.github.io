@@ -1,0 +1,36 @@
+# ─────────────────────────────────────────────────────────────
+#  Site settings. GitHub Pages builds this site with Jekyll
+#  automatically every time you push. No PHP or server needed.
+# ─────────────────────────────────────────────────────────────
+title: "Praveen Basuvaraj | Space Physicist"
+author: "Praveen Basuvaraj"
+description: "Space physicist studying the Martian and Jovian ionospheres. Research, official trips and blog."
+url: "https://pkbasuvaraj.github.io"
+baseurl: ""
+timezone: Europe/Prague
+
+markdown: kramdown
+permalink: /blog/:year/:month/:title/
+
+# Official trips live in the _trips folder (one Markdown file per trip)
+collections:
+  trips:
+    output: true
+    permalink: /trips/:name/
+
+defaults:
+  - scope: { path: "", type: posts }
+    values: { layout: post, nav: blog }
+  - scope: { path: "", type: trips }
+    values: { layout: trip, nav: trips }
+
+exclude:
+  - README.md
+  - HOW-TO-ADD-CONTENT.md
+  - index2.html
+  - Gemfile
+  - Gemfile.lock
+  - vendor
+
+plugins:
+  - jekyll-feed
