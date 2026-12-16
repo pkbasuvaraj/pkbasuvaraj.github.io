@@ -781,3 +781,68 @@ a.glance:hover { background: rgba(255,255,255,0.08) !important; transform: trans
 .works-list a { color: white; text-decoration: none; } .works-list a:hover { color: var(--accent-blue); }
 .works-list span { display: block; font-size: 12px; color: var(--text-muted); }
 .works-wait { list-style: none; color: var(--text-muted); }
+
+/* ═════════════ Colour for the whole site (rich, calm, not flashy) ═════════════ */
+:root {
+  --c-blue: #7eb8ff; --c-violet: #a78bfa; --c-rose: #fb7185; --c-teal: #2dd4bf; --c-gold: #f0b429; --c-green: #4ade80;
+  --glass-bg: rgba(14, 18, 34, 0.62);
+}
+.hero-glass {
+  background:
+    radial-gradient(120% 140% at 0% 0%, rgba(126,184,255,0.14), transparent 55%),
+    radial-gradient(90% 120% at 100% 100%, rgba(167,139,250,0.14), transparent 55%),
+    var(--glass-bg);
+  border-color: rgba(126,184,255,0.25);
+}
+.hero-name { background: linear-gradient(90deg, #ffffff 0%, #dbe8ff 45%, #ffd9a0 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.hero-name em { background: linear-gradient(90deg, var(--c-blue), var(--c-violet) 55%, var(--c-rose)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.hero-affil { border-image: linear-gradient(var(--c-blue), var(--c-violet), var(--c-rose)) 1; }
+.hero-chips .chip:nth-child(1) { border-color: rgba(251,113,133,0.55); color: #fecdd3; background: rgba(251,113,133,0.10); }
+.hero-chips .chip:nth-child(2) { border-color: rgba(224,96,58,0.6); color: #fed7c3; background: rgba(224,96,58,0.12); }
+.hero-chips .chip:nth-child(3) { border-color: rgba(240,180,41,0.55); color: #fde8b0; background: rgba(240,180,41,0.10); }
+.hero-chips .chip:nth-child(4) { border-color: rgba(167,139,250,0.6); color: #ddd6fe; background: rgba(167,139,250,0.12); }
+.hero-chips .chip:nth-child(5) { border-color: rgba(45,212,191,0.55); color: #ccfbf1; background: rgba(45,212,191,0.10); }
+
+/* Each section: tinted panel and colour-matched heading */
+:is(#cv, #publications, #proceedings, #conferences) > .glass-panel,
+:is(#cv, #publications, #proceedings, #conferences) > div > .glass-panel {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--sec) 9%, transparent), transparent 220px), var(--glass-bg);
+  border-color: color-mix(in srgb, var(--sec) 28%, transparent);
+}
+:is(#cv, #publications, #proceedings, #conferences) h2 { background: linear-gradient(90deg, #fff, color-mix(in srgb, var(--sec) 40%, #fff)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+:is(#cv, #publications, #proceedings, #conferences) h2 em { -webkit-text-fill-color: var(--sec); }
+#publications .pub-journal { color: #fcd34d; }
+#proceedings .pub-journal { color: #5eead4; }
+.pub-authors strong, .conf-text strong { color: #9ecbff; }
+.cite-badge { background: rgba(167,139,250,0.12); border-color: rgba(167,139,250,0.4); color: #c4b5fd; }
+.pub-doi:hover { background: var(--c-gold); border-color: var(--c-gold); }
+#conferences .conf-venue em { color: #fda4af; }
+#conferences .conf-item:nth-child(odd) { background: rgba(255,255,255,0.015); }
+
+/* Live panels: gently tinted */
+.orrery-card { background: radial-gradient(80% 70% at 50% 45%, rgba(255,200,80,0.08), transparent 70%), var(--glass-bg); }
+#marsNow { background: linear-gradient(160deg, rgba(224,96,58,0.14), transparent 60%), var(--glass-bg); }
+#spaceWx { background: linear-gradient(160deg, rgba(250,204,21,0.11), transparent 60%), var(--glass-bg); }
+
+/* Sidebar: coloured icon tiles and active state */
+.sidebar { background: linear-gradient(180deg, rgba(20,24,48,0.88) 0%, rgba(8,10,22,0.96) 100%); }
+.sb-ico { display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; border-radius: 7px; font-size: 14px; background: rgba(255,255,255,0.05); }
+.sb-nav a:nth-of-type(1) .sb-ico { background: rgba(126,184,255,0.16); }
+.sb-nav a:nth-of-type(2) .sb-ico { background: rgba(126,184,255,0.16); }
+.sb-nav a:nth-of-type(3) .sb-ico { background: rgba(240,180,41,0.16); }
+.sb-nav a:nth-of-type(4) .sb-ico { background: rgba(45,212,191,0.16); }
+.sb-nav a:nth-of-type(5) .sb-ico { background: rgba(251,113,133,0.16); }
+.sb-nav a:nth-of-type(6) .sb-ico { background: rgba(167,139,250,0.16); }
+.sb-nav a:nth-of-type(7) .sb-ico { background: rgba(74,222,128,0.16); }
+.sb-nav a:nth-of-type(8) .sb-ico { background: rgba(240,180,41,0.16); }
+.sb-nav a:nth-of-type(9) .sb-ico { background: rgba(126,184,255,0.16); }
+.sb-link.active { background: linear-gradient(90deg, rgba(126,184,255,0.22), rgba(167,139,250,0.10)); border-left-color: var(--c-violet); }
+.sb-name { background: linear-gradient(90deg, #fff, #c7d8ff); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.profile-ring { border-color: var(--c-violet); }
+
+/* Page headings on Trips / Map / Blog / Links */
+.sec-top h2 em { color: var(--c-violet); }
+
+/* Quick Links stays calm: neutral cards, colour only on the thin edge */
+.lk-card { background: var(--glass-bg); }
+.lk-card:hover { background: rgba(255,255,255,0.06); }

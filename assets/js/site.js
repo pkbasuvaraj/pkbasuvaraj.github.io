@@ -354,9 +354,25 @@ window.addEventListener('scroll', () => { targetScroll = window.scrollY; });
 window.addEventListener('mousemove', (e) => { mouse.x = e.clientX; mouse.y = e.clientY; });
 window.addEventListener('mouseout', () => { mouse.x = -1000; mouse.y = -1000; });
 
+let nebula = null;
+function makeNebula(w, h) {
+  // Rendered at quarter size and scaled up: wide, soft blobs of colour
+  const c = document.createElement('canvas'); c.width = Math.max(1, w >> 2); c.height = Math.max(1, h >> 2);
+  const x = c.getContext('2d');
+  [[0.18, 0.25, 0.55, '70, 90, 220', 0.22], [0.85, 0.15, 0.45, '150, 70, 200', 0.18], [0.7, 0.75, 0.55, '20, 150, 160', 0.16],
+   [0.25, 0.85, 0.45, '220, 90, 70', 0.13], [0.5, 0.5, 0.35, '230, 180, 80', 0.06]].forEach(([cx, cy, rr, col, a]) => {
+    const R = rr * Math.max(c.width, c.height), g = x.createRadialGradient(cx * c.width, cy * c.height, 0, cx * c.width, cy * c.height, R);
+    g.addColorStop(0, `rgba(${col}, ${a})`); g.addColorStop(1, `rgba(${col}, 0)`);
+    x.fillStyle = g; x.fillRect(0, 0, c.width, c.height);
+  });
+  const big = document.createElement('canvas'); big.width = w; big.height = h;
+  big.getContext('2d').drawImage(c, 0, 0, w, h);
+  return big;
+}
 function resize() {
   canvas.width = window.innerWidth;
   canvas.height = window.innerHeight;
+  nebula = makeNebula(canvas.width, canvas.height);
   
   // Stars
   stars = Array.from({ length: 180 }, () => ({
@@ -388,6 +404,9 @@ function draw() {
   
   ctx.fillStyle = `rgb(${r}, ${g}, ${b})`;
   ctx.fillRect(0, 0, canvas.width, canvas.height);
+  // Soft nebula colour washes (drawn once per resize, drifting slowly with scroll)
+  if (nebula) ctx.drawImage(nebula, 0, -((currentScroll * 0.05) % canvas.height));
+  if (nebula) ctx.drawImage(nebula, 0, canvas.height - ((currentScroll * 0.05) % canvas.height));
   
   // Draw Planets (Parallax Effect)
   planets.forEach(p => {
