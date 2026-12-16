@@ -738,9 +738,6 @@ document.addEventListener('keydown', e => {
     tick();
   }
 
-  function gEmbed(c, kind) {
-    return 'https://maps.google.com/maps?q=' + c.lat + ',' + c.lng + '&t=' + kind + '&z=' + (kind === 'k' ? 16 : 14) + '&hl=en&output=embed';
-  }
   function panelCity(c) {
     const T = TYPES[c.type];
     let h = '<button class="pback" data-back>← ' + esc(c.country) + '</button>' +
@@ -755,17 +752,17 @@ document.addEventListener('keydown', e => {
           : '<img src="' + esc(ph.src) + '" alt="" draggable="false" data-trip="' + esc(t.id) + '" data-i="' + i + '">';
       }).join('') + '</div><a class="plink" href="' + esc(t.url) + '">Open trip page →</a>';
     });
-    h += '<div class="gmap"><div class="gmap-tabs"><button data-g="m" class="on">Google Map</button><button data-g="k">Satellite</button></div>' +
-      '<iframe loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="' + gEmbed(c, 'm') + '" title="Google map of ' + esc(c.name) + '"></iframe></div>' +
-      '<div class="pbtns">' +
-      '<a class="btn-glass" target="_blank" rel="noopener" href="https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=' + c.lat + ',' + c.lng + '">🚶 Street View</a>' +
+    h += '<div class="pbtns">' +
+      '<button class="btn-glass" type="button" data-zoom="satellite">🛰️ Satellite close-up</button>' +
+      '<button class="btn-glass" type="button" data-zoom="street">🗺️ Street close-up</button>' +
+      '<a class="btn-glass" target="_blank" rel="noopener" href="https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=' + c.lat + ',' + c.lng + '">🚶 Google Street View</a>' +
       '<a class="btn-glass" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=' + c.lat + ',' + c.lng + '">Google Maps ↗</a>' +
       '<a class="btn-glass" target="_blank" rel="noopener" href="https://maps.apple.com/?ll=' + c.lat + ',' + c.lng + '&q=' + encodeURIComponent(c.name) + '&t=h">Apple Maps ↗</a></div>';
     panel.innerHTML = h;
     panel.querySelector('[data-back]').addEventListener('click', () => selectCountry(c.country));
-    panel.querySelectorAll('[data-g]').forEach(b => b.addEventListener('click', () => {
-      panel.querySelector('.gmap iframe').src = gEmbed(c, b.dataset.g);
-      panel.querySelectorAll('[data-g]').forEach(x => x.classList.toggle('on', x === b));
+    panel.querySelectorAll('[data-zoom]').forEach(b => b.addEventListener('click', () => {
+      document.querySelector('#baseSwitch [data-base="' + b.dataset.zoom + '"]').click();
+      map.flyTo([c.lat, c.lng], 15, { duration: 0.8 });
     }));
     panel.querySelectorAll('img[data-trip]').forEach(im => im.addEventListener('click', () => {
       const t = c.trips.find(x => x.id === im.dataset.trip);

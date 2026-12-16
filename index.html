@@ -26,11 +26,11 @@ nav: home
     </div>
     </div>
   <div class="glance-grid hero-glance">
-    <div class="glance glass-panel"><div class="glance-n" id="gPubs">–</div><div class="glance-l">Journal papers</div></div>
-    <div class="glance glass-panel"><div class="glance-n" id="gCites">–</div><div class="glance-l">Citations <span class="glance-src">OpenAlex</span></div></div>
-    <div class="glance glass-panel"><div class="glance-n" id="gH">–</div><div class="glance-l">h-index</div></div>
-    <div class="glance glass-panel"><div class="glance-n" id="gTalks">–</div><div class="glance-l">Talks &amp; posters</div></div>
-    <a class="glance glass-panel" href="{{ '/map/' | relative_url }}"><div class="glance-n">{{ site.data.countries | size }}</div><div class="glance-l">Countries visited</div></a>
+    <a class="glance glass-panel" href="#publications" title="Go to journal publications"><div class="glance-n" id="gPubs">–</div><div class="glance-l">Journal papers</div></a>
+    <a class="glance glass-panel" href="https://scholar.google.co.in/citations?user=ZY4HKMoAAAAJ&hl=en" target="_blank" rel="noopener" title="Open Google Scholar"><div class="glance-n" id="gCites">–</div><div class="glance-l">Citations <span class="glance-src">OpenAlex</span></div></a>
+    <a class="glance glass-panel" href="{{ '/links/' | relative_url }}#papers" title="See all papers"><div class="glance-n" id="gH">–</div><div class="glance-l">h-index</div></a>
+    <a class="glance glass-panel" href="#conferences" title="Go to conferences and talks"><div class="glance-n" id="gTalks">–</div><div class="glance-l">Talks &amp; posters</div></a>
+    <a class="glance glass-panel" href="{{ '/map/' | relative_url }}" title="Open the travel map"><div class="glance-n">{{ site.data.countries | size }}</div><div class="glance-l">Countries visited</div></a>
   </div>
   </div>
 </section>
@@ -39,7 +39,7 @@ nav: home
 <section class="section reveal" id="now">
   <div class="live-grid">
     <div class="live glass-panel orrery-card">
-      <div class="live-head"><span class="live-dot"></span>Solar System right now <span class="live-sub">where Mars, Jupiter and my spacecraft are</span></div>
+      <div class="live-head"><span class="live-dot"></span>Solar System right now <span class="live-sub">planets and spacecraft at Mars and Jupiter</span></div>
       <div class="orrery-wrap"><canvas id="orrery" aria-label="Live map of the inner Solar System"></canvas><div class="orrery-tip" id="orreryTip"></div></div>
       <div class="orrery-ctrl">
         <button class="btn-glass" id="orPlay" type="button">▶ Play</button>
