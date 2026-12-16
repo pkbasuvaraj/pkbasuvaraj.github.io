@@ -846,3 +846,12 @@ a.glance:hover { background: rgba(255,255,255,0.08) !important; transform: trans
 /* Quick Links stays calm: neutral cards, colour only on the thin edge */
 .lk-card { background: var(--glass-bg); }
 .lk-card:hover { background: rgba(255,255,255,0.06); }
+
+/* Older browsers (Safari before 16.2) cannot mix colours: keep gradient text readable there */
+@supports not (color: color-mix(in srgb, red 50%, blue)) {
+  :is(#cv, #publications, #proceedings, #conferences) h2 { background: none; color: #fff; -webkit-text-fill-color: currentColor; }
+  :is(#cv, #publications, #proceedings, #conferences) h2 em { -webkit-text-fill-color: var(--sec); color: var(--sec); }
+}
+@supports not ((-webkit-background-clip: text) or (background-clip: text)) {
+  .hero-name, .hero-name em, .sb-name { background: none; color: #fff; }
+}
