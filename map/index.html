@@ -8,24 +8,38 @@ leaflet: true
   <div class="sec-top">
     <div class="sec-kicker">Around the world</div>
     <h2>Travel <em>Map</em></h2>
-    <div class="page-meta">
-      <span class="legend"><i class="dot dot-trip"></i>Trips with photos</span>
-      <span class="legend"><i class="dot dot-place"></i>Conferences &amp; visits</span>
-      <span class="legend"><i class="dot dot-home"></i>Home institute</span>
-    </div>
+    <div class="page-meta">Click a highlighted country to zoom in to the cities I've been to, then click a city to see its photos.</div>
   </div>
-  <div class="glass-panel map-wrap"><div id="travelMap"></div></div>
+
+  <div class="glass-panel map-wrap">
+    <div class="map-bar">
+      <div class="crumbs" id="mapCrumbs"></div>
+      <div class="map-legend">
+        <span class="legend"><i class="dot dot-trip"></i>Photos</span>
+        <span class="legend"><i class="dot dot-place"></i>Conferences &amp; visits</span>
+        <span class="legend"><i class="dot dot-home"></i>Home</span>
+      </div>
+    </div>
+    <div id="travelMap"></div>
+  </div>
+
+  <div class="chip-row" id="mapChips"></div>
   <div class="map-stats" id="mapStats"></div>
 </section>
 
 <script>
-window.MAP_TRIPS = [
-  {% for t in site.trips %}{% if t.lat %}{
-    id: {{ t.slug | jsonify }}, title: {{ t.title | jsonify }}, location: {{ t.location | jsonify }},
-    date: {{ t.date | date: "%B %Y" | jsonify }}, lat: {{ t.lat }}, lng: {{ t.lng }},
-    url: {{ t.url | relative_url | jsonify }},
-    img: {{ t.cover | default: t.photos[0].file | relative_url | jsonify }}
-  },{% endif %}{% endfor %}
-];
-window.MAP_PLACES = {{ site.data.places | jsonify }};
+window.MAP_DATA = {
+  geojson: {{ '/assets/data/countries.geojson' | relative_url | jsonify }},
+  countries: {{ site.data.countries | jsonify }},
+  places: {{ site.data.places | jsonify }},
+  trips: [
+    {% for t in site.trips %}{% if t.lat %}{
+      id: {{ t.slug | jsonify }}, title: {{ t.title | jsonify }},
+      city: {{ t.city | default: t.location | jsonify }}, country: {{ t.country | jsonify }},
+      date: {{ t.date | date: "%B %Y" | jsonify }}, lat: {{ t.lat }}, lng: {{ t.lng }},
+      url: {{ t.url | relative_url | jsonify }},
+      photos: [{% for ph in t.photos %}{ src: {{ ph.file | relative_url | jsonify }}, caption: {{ ph.caption | default: t.title | jsonify }} }{% unless forloop.last %},{% endunless %}{% endfor %}]
+    },{% endif %}{% endfor %}
+  ]
+};
 </script>

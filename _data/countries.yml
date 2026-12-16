@@ -1,0 +1,19 @@
+# ─────────────────────────────────────────────────────────────
+#  Countries you have visited. They light up on the Travel Map.
+#  Use the English country name exactly as written here
+#  (e.g. "United States of America", "United Kingdom", "Czechia").
+#  Cities go in _data/places.yml (with the same country name),
+#  and trips with photos go in the _trips folder.
+# ─────────────────────────────────────────────────────────────
+- United States of America
+- United Kingdom
+- France
+- India
+- Taiwan
+- Japan
+- Greece
+- Portugal
+- Czechia
+- Austria
+- South Korea
+- Netherlands

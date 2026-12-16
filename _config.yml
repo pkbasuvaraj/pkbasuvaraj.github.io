@@ -31,6 +31,8 @@ exclude:
   - Gemfile
   - Gemfile.lock
   - vendor
+  - tools
+  - photos_private
 
 plugins:
   - jekyll-feed

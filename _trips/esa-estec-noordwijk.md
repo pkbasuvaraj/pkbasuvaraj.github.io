@@ -2,14 +2,16 @@
 title: "Visit to ESA / ESTEC"
 date: 2026-02-23
 location: "Noordwijk, Netherlands"
+city: "Noordwijk, Netherlands"
+country: Netherlands
 lat: 52.2186
 lng: 4.4201
-cover: /photos/estec_esa1.jpg
+cover: /photos/locked/esa-estec-noordwijk/estec_esa1.jpg.enc
 summary: "A visit to the European Space Research and Technology Centre, ESA's technical heart."
 photos:
-  - file: /photos/estec_esa1.jpg
+  - file: /photos/locked/esa-estec-noordwijk/estec_esa1.jpg.enc
     caption: "ESA / ESTEC, Noordwijk"
-  - file: /photos/estec_esa2.jpg
+  - file: /photos/locked/esa-estec-noordwijk/estec_esa2.jpg.enc
     caption: "Columbus Laboratory mock-up at ESTEC"
 ---
 

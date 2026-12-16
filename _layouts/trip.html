@@ -10,10 +10,14 @@ layout: default
   </div>
   {% if page.content != "" %}<div class="glass-panel prose">{{ content }}</div>{% endif %}
   {% if page.photos %}
+  <div class="lock-banner glass-panel">
+    <span>🔒 These photos are private.</span>
+    <button class="btn-glass unlock-btn" type="button">Enter password to view</button>
+  </div>
   <div class="gallery" data-gallery>
     {% for ph in page.photos %}
     <figure class="gallery-item glass-panel">
-      <img src="{{ ph.file | relative_url }}" alt="{{ ph.caption | default: page.title | escape }}" data-caption="{{ ph.caption | escape }}" loading="lazy">
+      {% include photo.html src=ph.file alt=page.title caption=ph.caption %}
       {% if ph.caption %}<figcaption>{{ ph.caption }}</figcaption>{% endif %}
     </figure>
     {% endfor %}

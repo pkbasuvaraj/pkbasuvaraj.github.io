@@ -1,0 +1,7 @@
+{%- comment -%} Shows a photo. Locked photos (ending in .enc) are decrypted in the browser after the password is entered. {%- endcomment -%}
+{%- assign src = include.src -%}
+{%- if src contains '.enc' -%}
+<img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-enc="{{ src | relative_url }}" class="locked-img {{ include.class }}" alt="{{ include.alt | escape }}" data-caption="{{ include.caption | escape }}" draggable="false">
+{%- else -%}
+<img src="{{ src | relative_url }}" class="{{ include.class }}" alt="{{ include.alt | escape }}" data-caption="{{ include.caption | escape }}" loading="lazy" draggable="false">
+{%- endif -%}

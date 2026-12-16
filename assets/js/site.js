@@ -228,7 +228,105 @@ window.addEventListener('resize', resize);
 resize();
 draw();
 
-/* ── Photo Lightbox (trip galleries and blog images) ── */
+/* ── Private photos: decrypt password-locked (.enc) photos in the browser ── */
+window.PhotoLock = (function () {
+  const meta = document.querySelector('meta[name="photo-lock"]');
+  const lockUrl = meta && meta.content;
+  const STORE = 'pkbPhotoPw';
+  let key = null, lockInfo = null, waiting = [];
+  const cache = {};
+  const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+
+  async function deriveKey(pw) {
+    if (!lockInfo) lockInfo = await (await fetch(lockUrl, { cache: 'no-cache' })).json();
+    const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveKey']);
+    const k = await crypto.subtle.deriveKey(
+      { name: 'PBKDF2', salt: b64(lockInfo.salt), iterations: lockInfo.iterations, hash: 'SHA-256' },
+      base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+    const chk = b64(lockInfo.check);
+    await crypto.subtle.decrypt({ name: 'AES-GCM', iv: chk.slice(0, 12) }, k, chk.slice(12)); // throws if wrong
+    return k;
+  }
+
+  async function unlock(pw) {
+    key = await deriveKey(pw);
+    try { sessionStorage.setItem(STORE, pw); } catch (e) {}
+    document.body.classList.add('photos-unlocked');
+    hydrate(document);
+    waiting.splice(0).forEach(fn => fn());
+  }
+
+  async function url(src) {
+    if (!/\.enc(\?|$)/.test(src)) return src;
+    if (!key) throw new Error('locked');
+    if (!cache[src]) cache[src] = (async () => {
+      const buf = new Uint8Array(await (await fetch(src)).arrayBuffer());
+      const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: buf.slice(0, 12) }, key, buf.slice(12));
+      return URL.createObjectURL(new Blob([plain], { type: 'image/jpeg' }));
+    })();
+    return cache[src];
+  }
+
+  function hydrate(root) {
+    if (!key) return;
+    root.querySelectorAll('img[data-enc]').forEach(im => {
+      url(im.dataset.enc).then(u => { im.src = u; im.classList.remove('locked-img'); }).catch(() => {});
+    });
+  }
+
+  // Password dialog
+  const modal = document.getElementById('pwModal');
+  const input = document.getElementById('pwInput');
+  const err = document.getElementById('pwErr');
+  function ask(then) {
+    if (key) { if (then) then(); return; }
+    if (then) waiting.push(then);
+    if (!modal) return;
+    err.textContent = ''; input.value = '';
+    modal.classList.add('open'); modal.setAttribute('aria-hidden', 'false');
+    setTimeout(() => input.focus(), 50);
+  }
+  function closeModal() { modal.classList.remove('open'); modal.setAttribute('aria-hidden', 'true'); waiting = []; }
+  if (modal) {
+    document.getElementById('pwCancel').addEventListener('click', closeModal);
+    modal.addEventListener('click', e => { if (e.target === modal) closeModal(); });
+    document.getElementById('pwForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      const ok = document.getElementById('pwOk');
+      ok.disabled = true; err.textContent = 'Checking…';
+      try {
+        const cbs = waiting.splice(0);
+        await unlock(input.value);
+        modal.classList.remove('open'); modal.setAttribute('aria-hidden', 'true');
+        cbs.forEach(fn => fn());
+      } catch (x) { err.textContent = 'Wrong password, please try again.'; }
+      ok.disabled = false;
+    });
+  }
+  document.addEventListener('click', e => {
+    const t = e.target.closest('.unlock-btn, img.locked-img');
+    if (!t || key || t.closest('a.photo-card')) return;
+    e.preventDefault(); e.stopPropagation();
+    ask();
+  }, true);
+
+  // Remember the password for this browser tab only
+  const saved = (() => { try { return sessionStorage.getItem(STORE); } catch (e) { return null; } })();
+  if (saved && lockUrl) unlock(saved).catch(() => { try { sessionStorage.removeItem(STORE); } catch (e) {} });
+
+  return { url, hydrate, ask, isUnlocked: () => !!key };
+})();
+
+/* ── Make photos harder to save: no right-click, drag or long-press menu on images ── */
+document.addEventListener('contextmenu', e => {
+  if (e.target.closest('img, .lightbox, .gallery, .photo-card, .leaflet-popup')) e.preventDefault();
+});
+document.addEventListener('dragstart', e => { if (e.target.tagName === 'IMG') e.preventDefault(); });
+document.addEventListener('keydown', e => {
+  if ((e.ctrlKey || e.metaKey) && (e.key === 's' || e.key === 'S')) e.preventDefault();
+});
+
+/* ── Photo Lightbox (trip galleries, blog images and map popups) ── */
 (function () {
   const lb = document.getElementById('lightbox');
   if (!lb) return;
@@ -236,17 +334,22 @@ draw();
   let list = [], idx = 0;
   function show(i) {
     idx = (i + list.length) % list.length;
-    img.src = list[idx].currentSrc || list[idx].src;
-    cap.textContent = list[idx].dataset.caption || list[idx].alt || '';
+    const item = list[idx];
+    cap.textContent = item.caption || '';
+    img.removeAttribute('src');
+    window.PhotoLock.url(item.src).then(u => { if (list[idx] === item) img.src = u; });
   }
-  function open(group, el) {
-    list = Array.from(group.querySelectorAll('img'));
-    show(list.indexOf(el));
-    lb.classList.add('open'); lb.setAttribute('aria-hidden', 'false');
-  }
-  function close() { lb.classList.remove('open'); lb.setAttribute('aria-hidden', 'true'); }
+  // items: [{ src, caption }]
+  window.openLightbox = function (items, start) {
+    const go = () => { list = items; show(start || 0); lb.classList.add('open'); lb.setAttribute('aria-hidden', 'false'); };
+    if (items.some(it => /\.enc(\?|$)/.test(it.src)) && !window.PhotoLock.isUnlocked()) window.PhotoLock.ask(go);
+    else go();
+  };
+  function close() { lb.classList.remove('open'); lb.setAttribute('aria-hidden', 'true'); img.removeAttribute('src'); }
   document.querySelectorAll('[data-gallery]').forEach(group => {
-    group.querySelectorAll('img').forEach(el => el.addEventListener('click', () => open(group, el)));
+    const imgs = Array.from(group.querySelectorAll('img'));
+    const items = imgs.map(el => ({ src: el.dataset.enc || el.currentSrc || el.src, caption: el.dataset.caption || el.alt || '' }));
+    imgs.forEach((el, i) => el.addEventListener('click', () => { if (window.PhotoLock.isUnlocked() || !el.dataset.enc) window.openLightbox(items, i); }));
   });
   lb.querySelector('.lb-close').addEventListener('click', close);
   lb.querySelector('.lb-prev').addEventListener('click', e => { e.stopPropagation(); show(idx - 1); });
@@ -260,49 +363,189 @@ draw();
   });
 })();
 
-/* ── Travel Map (Leaflet) ── */
+/* ── Travel Map: countries → cities → photos (Leaflet) ── */
 (function () {
   const el = document.getElementById('travelMap');
-  if (!el || typeof L === 'undefined') return;
-  const map = L.map(el, { worldCopyJump: true, scrollWheelZoom: false }).setView([30, 20], 2);
-  L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+  const D = window.MAP_DATA;
+  if (!el || !D || typeof L === 'undefined') return;
+
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const visited = new Set(D.countries || []);
+
+  // ── Build cities: places from _data/places.yml, plus trips (merged by city name)
+  const cities = [], byName = {};
+  (D.places || []).forEach(p => {
+    if (p.lat == null) return;
+    const c = { name: p.name, country: p.country, lat: p.lat, lng: p.lng, kind: p.kind, events: p.events || [], trips: [] };
+    cities.push(c); byName[p.name] = c;
+  });
+  (D.trips || []).forEach(t => {
+    let c = byName[t.city];
+    if (!c) { c = { name: t.city, country: t.country, lat: t.lat, lng: t.lng, events: [], trips: [] }; cities.push(c); byName[t.city] = c; }
+    c.trips.push(t);
+  });
+  cities.forEach(c => { if (c.country) visited.add(c.country); });
+  const citiesIn = country => cities.filter(c => c.country === country);
+
+  // ── Map
+  const map = L.map(el, { worldCopyJump: true, scrollWheelZoom: false, minZoom: 2, zoomSnap: 0.25 }).setView([30, 15], 2);
+  L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_nolabels/{z}/{x}/{y}{r}.png', {
     maxZoom: 18, subdomains: 'abcd',
     attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>'
   }).addTo(map);
+  const labels = L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_only_labels/{z}/{x}/{y}{r}.png', { subdomains: 'abcd', pane: 'shadowPane' });
   map.on('click', () => map.scrollWheelZoom.enable());
 
-  const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  const icon = cls => L.divIcon({ className: 'map-pin ' + cls, iconSize: [16, 16], iconAnchor: [8, 8], popupAnchor: [0, -8] });
-  const bounds = [], markers = {};
-  let nEvents = 0;
+  const crumbs = document.getElementById('mapCrumbs');
+  const chips = document.getElementById('mapChips');
+  const cityLayer = L.layerGroup().addTo(map);
+  let countryLayer = null, current = null;
+  const layersByCountry = {};
 
-  (window.MAP_PLACES || []).forEach(p => {
-    if (p.lat == null) return;
-    const ev = (p.events || []).map(e => '<li>' + esc(e) + '</li>').join('');
-    nEvents += (p.events || []).length;
-    L.marker([p.lat, p.lng], { icon: icon(p.kind === 'home' ? 'pin-home' : 'pin-place') })
-      .bindPopup('<div class="pop"><div class="pop-t">' + esc(p.name) + '</div><ul>' + ev + '</ul></div>')
-      .addTo(map);
-    bounds.push([p.lat, p.lng]);
-  });
-  (window.MAP_TRIPS || []).forEach(t => {
-    const m = L.marker([t.lat, t.lng], { icon: icon('pin-trip'), zIndexOffset: 1000 })
-      .bindPopup('<a class="pop" href="' + esc(t.url) + '">' + (t.img ? '<img src="' + esc(t.img) + '" alt="">' : '') +
-        '<div class="pop-t">' + esc(t.title) + '</div><div class="pop-s">📍 ' + esc(t.location) + ' · ' + esc(t.date) + '</div>' +
-        '<div class="pop-more">Open photos →</div></a>', { maxWidth: 240 })
-      .addTo(map);
-    markers[t.id] = m;
-    bounds.push([t.lat, t.lng]);
-  });
-  if (bounds.length) map.fitBounds(bounds, { padding: [30, 30], maxZoom: 5 });
+  const baseStyle = f => visited.has(f.properties.name)
+    ? { color: '#e8c060', weight: 1, fillColor: '#e8c060', fillOpacity: 0.35 }
+    : { color: 'rgba(126,184,255,0.25)', weight: 0.6, fillColor: '#1a2236', fillOpacity: 0.35 };
 
-  const id = decodeURIComponent(location.hash.slice(1));
-  if (markers[id]) { map.setView(markers[id].getLatLng(), 8); markers[id].openPopup(); }
-
-  const stats = document.getElementById('mapStats');
-  if (stats) {
-    const nPlaces = bounds.length;
-    stats.innerHTML = '<span><b>' + (window.MAP_TRIPS || []).length + '</b> trips with photos</span>' +
-      '<span><b>' + nPlaces + '</b> places</span><span><b>' + nEvents + '</b> meetings &amp; visits</span>';
+  // Bounds of a country: its main landmass (largest polygon, so France doesn't zoom out to
+  // French Guiana or the USA to Alaska), stretched to include every city I've been to.
+  function ringArea(r) { let a = 0; for (let i = 0, j = r.length - 1; i < r.length; j = i++) a += (r[j][0] + r[i][0]) * (r[j][1] - r[i][1]); return Math.abs(a / 2); }
+  function countryBounds(name) {
+    const layer = layersByCountry[name];
+    let b = null;
+    if (layer) {
+      const g = layer.feature.geometry;
+      const polys = g.type === 'MultiPolygon' ? g.coordinates : [g.coordinates];
+      let best = polys[0];
+      polys.forEach(p => { if (ringArea(p[0]) > ringArea(best[0])) best = p; });
+      b = L.latLngBounds(best[0].map(([x, y]) => [y, x]));
+    }
+    citiesIn(name).forEach(c => { b = b ? b.extend([c.lat, c.lng]) : L.latLngBounds([[c.lat, c.lng], [c.lat, c.lng]]); });
+    return b;
   }
+
+  function cityPopup(c) {
+    let h = '<div class="pop"><div class="pop-t">' + esc(c.name) + '</div>';
+    if (c.events.length) h += '<ul>' + c.events.map(e => '<li>' + esc(e) + '</li>').join('') + '</ul>';
+    c.trips.forEach(t => {
+      h += '<div class="pop-trip"><div class="pop-s">📷 ' + esc(t.title) + ' · ' + esc(t.date) + '</div><div class="pop-thumbs">';
+      t.photos.slice(0, 6).forEach((ph, i) => {
+        const enc = /\.enc(\?|$)/.test(ph.src);
+        h += enc
+          ? '<img class="locked-img" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-enc="' + esc(ph.src) + '" alt="" draggable="false" data-trip="' + esc(t.id) + '" data-i="' + i + '">'
+          : '<img src="' + esc(ph.src) + '" alt="" draggable="false" data-trip="' + esc(t.id) + '" data-i="' + i + '">';
+      });
+      h += '</div><a class="pop-more" href="' + esc(t.url) + '">Open trip page →</a></div>';
+    });
+    if (!c.trips.length) h += '<div class="pop-s pop-nophotos">No photos added yet</div>';
+    return h + '</div>';
+  }
+
+  function showCities(list) {
+    cityLayer.clearLayers();
+    list.forEach(c => {
+      const cls = c.trips.length ? 'pin-trip' : (c.kind === 'home' ? 'pin-home' : 'pin-place');
+      const m = L.marker([c.lat, c.lng], {
+        icon: L.divIcon({ className: 'map-pin ' + cls, iconSize: [16, 16], iconAnchor: [8, 8], popupAnchor: [0, -8] }),
+        zIndexOffset: c.trips.length ? 1000 : 0
+      }).bindPopup(cityPopup(c), { maxWidth: 280, minWidth: 220 })
+        .bindTooltip(esc(c.name), { direction: 'top', offset: [0, -8], className: 'map-tip' });
+      m.on('popupopen', e => {
+        window.PhotoLock.hydrate(e.popup.getElement());
+        e.popup.getElement().querySelectorAll('img[data-trip]').forEach(im => im.addEventListener('click', () => {
+          const t = c.trips.find(x => x.id === im.dataset.trip);
+          if (t && window.openLightbox) window.openLightbox(t.photos, +im.dataset.i);
+        }));
+      });
+      c.marker = m;
+      cityLayer.addLayer(m);
+    });
+  }
+
+  function renderChips() {
+    if (!chips) return;
+    if (!current) {
+      const names = Array.from(visited).sort();
+      chips.innerHTML = names.map(n => {
+        const k = citiesIn(n).length;
+        return '<button class="chip map-chip" data-country="' + esc(n) + '">' + esc(n) + (k ? ' <span>' + k + '</span>' : '') + '</button>';
+      }).join('');
+      chips.querySelectorAll('[data-country]').forEach(b => b.addEventListener('click', () => selectCountry(b.dataset.country)));
+    } else {
+      const cs = citiesIn(current);
+      chips.innerHTML = cs.length
+        ? cs.map((c, i) => '<button class="chip map-chip" data-city="' + i + '">' + (c.trips.length ? '📷 ' : '') + esc(c.name) + '</button>').join('')
+        : '<span class="page-meta">No cities added for ' + esc(current) + ' yet.</span>';
+      chips.querySelectorAll('[data-city]').forEach(b => b.addEventListener('click', () => {
+        const c = cs[+b.dataset.city];
+        map.flyTo([c.lat, c.lng], Math.max(map.getZoom(), 8), { duration: 0.8 });
+        map.once('moveend', () => c.marker && c.marker.openPopup());
+      }));
+    }
+  }
+
+  function renderCrumbs() {
+    crumbs.innerHTML = '<button class="crumb" data-world>🌍 World</button>' +
+      (current ? '<span class="crumb-sep">›</span><span class="crumb crumb-on">' + esc(current) + '</span>' : '');
+    crumbs.querySelector('[data-world]').addEventListener('click', showWorld);
+  }
+
+  function selectCountry(name) {
+    current = name;
+    if (location.hash.slice(1) !== encodeURIComponent(name)) history.replaceState(null, '', '#' + encodeURIComponent(name));
+    countryLayer.setStyle(f => f.properties.name === name
+      ? { color: '#e8c060', weight: 2, fillColor: '#e8c060', fillOpacity: 0.08 }
+      : Object.assign(baseStyle(f), { fillOpacity: 0.04, opacity: 0.25 }));
+    showCities(citiesIn(name));
+    labels.addTo(map);
+    const b = countryBounds(name);
+    if (b) map.flyToBounds(b, { padding: [40, 40], maxZoom: 6, duration: 0.9 });
+    renderCrumbs(); renderChips();
+  }
+
+  function showWorld() {
+    current = null;
+    history.replaceState(null, '', location.pathname);
+    map.closePopup();
+    countryLayer.setStyle(baseStyle);
+    showCities([]);
+    map.removeLayer(labels);
+    map.flyTo([30, 15], 2, { duration: 0.9 });
+    renderCrumbs(); renderChips();
+  }
+
+  function stats() {
+    const box = document.getElementById('mapStats');
+    if (!box) return;
+    const nEvents = cities.reduce((a, c) => a + c.events.length, 0);
+    const nPhotos = (D.trips || []).reduce((a, t) => a + t.photos.length, 0);
+    box.innerHTML = '<span><b>' + visited.size + '</b> countries</span><span><b>' + cities.length + '</b> cities</span>' +
+      '<span><b>' + nEvents + '</b> meetings &amp; visits</span><span><b>' + nPhotos + '</b> photos</span>';
+  }
+
+  fetch(D.geojson).then(r => r.json()).then(geo => {
+    countryLayer = L.geoJSON(geo, {
+      style: baseStyle,
+      onEachFeature: (f, layer) => {
+        const n = f.properties.name;
+        layersByCountry[n] = layer;
+        if (!visited.has(n)) { layer.options.interactive = false; return; }
+        const k = citiesIn(n).length;
+        layer.bindTooltip('<b>' + esc(n) + '</b>' + (k ? '<br>' + k + (k > 1 ? ' cities' : ' city') : ''), { sticky: true, className: 'map-tip' });
+        layer.on('mouseover', () => { if (n !== current) layer.setStyle({ fillOpacity: 0.6 }); });
+        layer.on('mouseout', () => { if (n !== current) layer.setStyle({ fillOpacity: current ? 0.04 : 0.35 }); });
+        layer.on('click', e => { L.DomEvent.stopPropagation(e); selectCountry(n); });
+      }
+    }).addTo(map);
+    countryLayer.bringToBack();
+
+    // Deep links: /map/#India, or /map/#trip-id from a trip page
+    const h = decodeURIComponent(location.hash.slice(1));
+    const trip = (D.trips || []).find(t => t.id === h);
+    if (trip && trip.country) {
+      selectCountry(trip.country);
+      map.once('moveend', () => { const c = byName[trip.city]; if (c && c.marker) c.marker.openPopup(); });
+    } else if (visited.has(h)) selectCountry(h);
+    else { renderCrumbs(); renderChips(); }
+  });
+  stats();
 })();
