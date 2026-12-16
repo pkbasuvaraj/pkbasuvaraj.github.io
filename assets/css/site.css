@@ -537,3 +537,17 @@ body.photos-unlocked .lock-banner { display: none; }
 .leaflet-tooltip.map-tip { background: rgba(12,16,28,0.95); color: var(--text-main); border: 1px solid var(--glass-border); box-shadow: none; }
 .map-tip::before { display: none; }
 .leaflet-interactive { cursor: pointer; }
+
+/* ═════════════ Map: base layer switch, clocks, Google Maps link ═════════════ */
+.map-clock { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 13px; color: var(--text-muted); flex: 1 1 100%; order: 3; }
+.clk b { color: white; font-family: 'JetBrains Mono', monospace; font-weight: 500; }
+.clk-l { color: var(--accent-gold); }
+.clk-z { font-size: 12px; }
+.map-wrap .pop-time { font-size: 12.5px; color: var(--text-main); margin: 2px 0 4px; line-height: 1.45; }
+.map-wrap .pop-time b { font-family: 'JetBrains Mono', monospace; color: white; }
+.map-wrap .pop-time span { color: var(--text-muted); font-size: 11.5px; }
+.map-wrap .pop-gmaps { display: block; margin-top: 8px; font-size: 12.5px; color: var(--accent-gold); text-decoration: none; }
+.map-wrap .pop-gmaps:hover { text-decoration: underline; }
+.map-wrap .leaflet-control-layers { background: rgba(12,16,28,0.9); color: var(--text-main); border: 1px solid var(--glass-border); border-radius: 8px; }
+.map-wrap .leaflet-control-layers-base label { display: flex; align-items: center; gap: 4px; font-size: 12.5px; margin: 2px 0; cursor: pointer; }
+#travelMap { background: #aad3df; }
