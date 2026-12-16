@@ -4,34 +4,49 @@ The site is built by GitHub Pages with Jekyll. There is no PHP and nothing to
 install: you add a file on GitHub (or on your computer and push), and the site
 rebuilds itself in about a minute.
 
-## Add an official trip with photos
+## Add an official trip with photos (password-locked)
 
-1. Upload your photos to a new folder, e.g. `photos/trips/agu-2026/`
-   (on GitHub: **Add file → Upload files**, and type the folder name in the path).
-   Tip: resize big phone photos to about 2000 px wide first so pages load fast.
-2. Create a file in the `_trips` folder, e.g. `_trips/agu-2026.md`, with this inside:
+Trip photos are private: the site stores them encrypted and only shows them
+after a visitor types the photo password. They are also resized, watermarked
+with "© Praveen Basuvaraj", and right-click / drag / save is switched off.
+
+1. Put your original photos on your computer in `photos_private/<trip-name>/`,
+   e.g. `photos_private/agu-2026/poster.jpg`. This folder is never uploaded.
+2. Make sure your password is in `tools/photo_password.txt` (never uploaded).
+3. Run `python tools/protect_photos.py` (needs `pip install pillow cryptography`).
+   It writes locked copies to `photos/locked/agu-2026/` and prints the lines
+   for step 4.
+4. Create `_trips/agu-2026.md`:
 
 ```markdown
 ---
 title: "AGU Fall Meeting 2026"
 date: 2026-12-07
 location: "San Francisco, CA, USA"
-lat: 37.7840          # right-click the place in Google Maps to copy lat, lng
+city: "San Francisco, CA, USA"     # same as a name in _data/places.yml to share its map pin
+country: United States of America   # same spelling as in _data/countries.yml
+lat: 37.7840
 lng: -122.4010
-cover: /photos/trips/agu-2026/poster.jpg
+cover: /photos/locked/agu-2026/poster.jpg.enc
 photos:
-  - file: /photos/trips/agu-2026/poster.jpg
+  - file: /photos/locked/agu-2026/poster.jpg.enc
     caption: "Presenting my MAVEN poster"
-  - file: /photos/trips/agu-2026/moscone.jpg
+  - file: /photos/locked/agu-2026/moscone.jpg.enc
     caption: "Moscone Center"
 ---
 
 A few lines about the trip, in normal Markdown.
 ```
 
-The trip then shows up on the **Official Trips** page, on the **Home** page
-(latest three) and as a red pin on the **Travel Map**.
-The file name (`agu-2026`) becomes the web address: `/trips/agu-2026/`.
+5. Commit and push `_trips/agu-2026.md` and the `photos/locked/agu-2026/` folder.
+   Never upload the original photos.
+
+The trip then shows up on **Official Trips**, on the **Home** page and on the
+**Travel Map**: click the country, then the city, to see the photos.
+
+To change the photo password: put the new password in `tools/photo_password.txt`,
+delete `assets/data/photo_lock.json` and the `photos/locked` folder, run the
+script again, and push.
 
 ## Write a blog post
 
@@ -50,10 +65,12 @@ Your text here. Add a picture anywhere with:
 ![Caption text](/photos/trips/agu-2026/moscone.jpg)
 ```
 
-## Add a place to the map without a trip page
+## Countries and cities on the map
 
-Conferences and visits without photos are listed in `_data/places.yml`.
-Copy one of the blocks there and change the name, `lat`, `lng` and events.
+- Countries you have visited are listed in `_data/countries.yml`. They light up
+  on the Travel Map; clicking one zooms in to its cities.
+- Cities (conferences and visits) are listed in `_data/places.yml`. Copy a block
+  and change the name, `country`, `lat`, `lng` and events.
 
 ## Change the sidebar
 

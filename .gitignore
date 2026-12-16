@@ -2,3 +2,6 @@ _site/
 .jekyll-cache/
 .sass-cache/
 vendor/
+photos_private/
+tools/photo_password.txt
+__pycache__/
