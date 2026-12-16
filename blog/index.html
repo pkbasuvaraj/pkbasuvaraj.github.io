@@ -1,16 +1,8 @@
 ---
-layout: default
-title: Blog
-nav: blog
+layout: null
+permalink: /blog/
 ---
-<section class="section">
-  <div class="sec-top">
-    <div class="sec-kicker">Notes</div>
-    <h2>The <em>Blog</em></h2>
-    <div class="page-meta">What I'm working on, conference notes and life in space physics.</div>
-  </div>
-  <div class="post-list">
-    {% for post in site.posts %}{% include post-card.html post=post %}{% endfor %}
-  </div>
-  {% if site.posts.size == 0 %}<div class="glass-panel prose">No posts yet. Check back soon!</div>{% endif %}
-</section>
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Moved</title>
+<meta http-equiv="refresh" content="0; url={{ '/science/' | relative_url }}">
+<link rel="canonical" href="{{ '/science/' | relative_url }}"></head>
+<body><a href="{{ '/science/' | relative_url }}">This page moved to Scientific Interest</a></body></html>

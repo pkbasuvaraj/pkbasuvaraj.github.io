@@ -4,13 +4,13 @@
 # ─────────────────────────────────────────────────────────────
 title: "Praveen Basuvaraj | Space Physicist"
 author: "Praveen Basuvaraj"
-description: "Space physicist studying the Martian and Jovian ionospheres. Research, official trips and blog."
+description: "Space physicist studying the Martian and Jovian ionospheres. Research, scientific notes and official trips."
 url: "https://pkbasuvaraj.github.io"
 baseurl: ""
 timezone: Europe/Prague
 
 markdown: kramdown
-permalink: /blog/:year/:month/:title/
+permalink: /science/:title/
 
 # Official trips live in the _trips folder (one Markdown file per trip)
 collections:
@@ -20,7 +20,7 @@ collections:
 
 defaults:
   - scope: { path: "", type: posts }
-    values: { layout: post, nav: blog }
+    values: { layout: post, nav: science }
   - scope: { path: "", type: trips }
     values: { layout: trip, nav: trips }
 

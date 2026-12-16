@@ -18,11 +18,15 @@ nav: home
     </div>
     
     <div class="hero-chips">
-      <span class="chip" onclick="createRipple(event)">Martian &amp; Jovian Ionospheres</span>
+      <span class="chip" onclick="createRipple(event)">Martian Ionosphere</span>
+      <span class="chip" onclick="createRipple(event)">Jovian Lightning</span>
+      <span class="chip" onclick="createRipple(event)">Space Physics</span>
+    </div>
+    <div class="hero-chips hero-missions">
       <span class="chip" onclick="createRipple(event)">MAVEN</span>
       <span class="chip" onclick="createRipple(event)">Mars Express</span>
       <span class="chip" onclick="createRipple(event)">Juno</span>
-      <span class="chip" onclick="createRipple(event)">Space Physics</span>
+      <span class="chip" onclick="createRipple(event)">JUICE</span>
     </div>
     </div>
   <div class="glance-grid hero-glance">
@@ -62,15 +66,14 @@ nav: home
         </div>
         <div class="live-foot">Allison &amp; McEwen (2000) Mars24 algorithm</div>
       </div>
-      <div class="live glass-panel" id="spaceWx">
-        <div class="live-head"><span class="live-dot"></span>Space weather at Earth</div>
-        <div class="live-rows">
-          <div><span>Planetary K<sub>p</sub> index</span><b id="wKp">–</b></div>
-          <div><span>Solar wind speed</span><b id="wV">–</b></div>
-          <div><span>Proton density</span><b id="wN">–</b></div>
-          <div><span>IMF B<sub>z</sub> (GSM)</span><b id="wBz">–</b></div>
+      <div class="live glass-panel" id="sciNotes">
+        <div class="live-head"><span class="live-dot"></span>Scientific interest</div>
+        <div class="sci-mini">
+          {% assign notes = site.posts | sort: "order" %}{% for p in notes %}
+          <a href="{{ p.url | relative_url }}" style="--c: {{ p.color }}"><span>{{ p.icon }}</span><b>{{ p.title }}</b></a>
+          {% endfor %}
         </div>
-        <div class="live-foot">Live from <a href="https://www.swpc.noaa.gov/" target="_blank" rel="noopener">NOAA SWPC</a> <span id="wTime"></span></div>
+        <div class="live-foot"><a href="{{ '/science/' | relative_url }}">All research notes →</a></div>
       </div>
     </div>
   </div>

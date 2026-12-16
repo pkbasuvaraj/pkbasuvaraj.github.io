@@ -50,7 +50,7 @@ To change the photo password: put the new password in `tools/photo_password.txt`
 delete `assets/data/photo_lock.json` and the `photos/locked` folder, run the
 script again, and push.
 
-## Write a blog post
+## Write a research note (Scientific Interest page)
 
 Create a file in `_posts` named `YEAR-MONTH-DAY-short-title.md`,
 e.g. `_posts/2026-12-20-agu-highlights.md`:

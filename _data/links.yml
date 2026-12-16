@@ -1,36 +1,51 @@
-# Quick Links page. Add a link by copying a line inside a group.
-# icon can be any emoji; color is the group's accent colour.
-- group: My papers & profiles
-  color: "#f0b429"
+# Quick Links page, shown top to bottom in this order.
+# Add a link by copying a line inside a group. All links were checked on 16 Dec 2026.
+- group: My network
   links:
-    - { icon: "🔭", name: "NASA ADS", note: "All my papers and abstracts in ADS", url: "https://ui.adsabs.harvard.edu/search/q=author%3A%22Basuvaraj%2C%20P%22&sort=date%20desc%2C%20bibcode%20desc&p_=0" }
-    - { icon: "🆔", name: "ORCID", note: "0000-0002-1779-0331", url: "https://orcid.org/0000-0002-1779-0331" }
-    - { icon: "🎓", name: "Google Scholar", note: "Citations and h-index", url: "https://scholar.google.co.in/citations?user=ZY4HKMoAAAAJ&hl=en" }
-    - { icon: "📘", name: "Scopus", note: "Author ID 57212026711", url: "https://www.scopus.com/authid/detail.uri?authorId=57212026711" }
-    - { icon: "💻", name: "GitHub", note: "pkbasuvaraj", url: "https://github.com/pkbasuvaraj" }
+    - { name: "LASP, University of Colorado", note: "Laboratory for Atmospheric and Space Physics, Boulder", url: "https://lasp.colorado.edu/" }
+    - { name: "University of Iowa, Space Physics", note: "Juno Waves and plasma wave group", url: "https://space.physics.uiowa.edu/" }
+    - { name: "Johns Hopkins APL", note: "Applied Physics Laboratory, Laurel, Maryland", url: "https://www.jhuapl.edu/" }
+    - { name: "ESA / ESTEC", note: "European Space Research and Technology Centre, Noordwijk", url: "https://www.esa.int/About_Us/ESTEC" }
 
-- group: Institutes & groups
-  color: "#7eb8ff"
+- group: News and press releases
   links:
-    - { icon: "🏛️", name: "IAP / ÚFA CAS", note: "Department of Space Physics, Prague", url: "https://www.ufa.cas.cz/en/" }
-    - { icon: "🎓", name: "MFF UK · KFPP", note: "Charles University, Dept. of Surface & Plasma Science", url: "https://kfpp.mff.cuni.cz/" }
-    - { icon: "☀️", name: "LASP", note: "Laboratory for Atmospheric and Space Physics, Boulder", url: "https://lasp.colorado.edu/" }
-    - { icon: "📡", name: "University of Iowa", note: "Space Physics / Plasma Wave group", url: "https://space.physics.uiowa.edu/" }
-    - { icon: "🛰️", name: "ESA / ESTEC", note: "European Space Research and Technology Centre", url: "https://www.esa.int/About_Us/ESTEC" }
+    - { name: "ÚFA news", note: "Institute of Atmospheric Physics CAS", url: "https://www.ufa.cas.cz/en/category/news/" }
+    - { name: "Czech Academy of Sciences press releases", note: "avcr.cz", url: "https://www.avcr.cz/en/media/press-releases" }
+    - { name: "KFPP Space Physics Lab news", note: "Charles University", url: "https://physics.mff.cuni.cz/kfpp/kosmos/index.php?page=1" }
+
+- group: Profiles
+  links:
+    - { name: "Scopus", note: "Author ID 57212026711", url: "https://www.scopus.com/authid/detail.uri?authorId=57212026711" }
+    - { name: "ORCID", note: "0000-0002-1779-0331", url: "https://orcid.org/0000-0002-1779-0331" }
+    - { name: "Google Scholar", note: "Citations and h-index", url: "https://scholar.google.co.in/citations?user=ZY4HKMoAAAAJ&hl=en" }
+    - { name: "GitHub", note: "pkbasuvaraj", url: "https://github.com/pkbasuvaraj" }
+
+- group: Data archives
+  links:
+    - { name: "NASA PDS · PPI", note: "Planetary Plasma Interactions node", url: "https://pds-ppi.igpp.ucla.edu/" }
+    - { name: "ESA PSA", note: "Planetary Science Archive", url: "https://www.cosmos.esa.int/web/psa" }
+    - { name: "CDAWeb", note: "NASA Coordinated Data Analysis Web", url: "https://cdaweb.gsfc.nasa.gov/" }
+    - { name: "AMDA", note: "Automated Multi-Dataset Analysis, CDPP", url: "https://amda.irap.omp.eu/" }
 
 - group: Missions
-  color: "#e0603a"
   links:
-    - { icon: "🔴", name: "MAVEN", note: "NASA Mars Atmosphere and Volatile EvolutioN", url: "https://science.nasa.gov/mission/maven/" }
-    - { icon: "🔴", name: "Mars Express", note: "ESA Mars orbiter (MARSIS)", url: "https://www.esa.int/Science_Exploration/Space_Science/Mars_Express" }
-    - { icon: "🪐", name: "Juno", note: "NASA Jupiter polar orbiter (Waves)", url: "https://www.missionjuno.swri.edu/" }
+    - { name: "MAVEN", note: "NASA Mars Atmosphere and Volatile EvolutioN", url: "https://science.nasa.gov/mission/maven/" }
+    - { name: "Juno", note: "NASA Jupiter polar orbiter", url: "https://www.missionjuno.swri.edu/" }
+    - { name: "JUICE", note: "ESA Jupiter Icy Moons Explorer", url: "https://www.esa.int/Science_Exploration/Space_Science/Juice" }
+    - { name: "Mars Express", note: "ESA Mars orbiter", url: "https://www.esa.int/Science_Exploration/Space_Science/Mars_Express" }
+    - { name: "MAVEN SDC", note: "MAVEN Science Data Center, LASP", url: "https://lasp.colorado.edu/maven/sdc/public/" }
 
-- group: Data archives & tools
-  color: "#22c55e"
+- group: ÚFA (IAP CAS)
   links:
-    - { icon: "🗄️", name: "NASA PDS · PPI", note: "Planetary Plasma Interactions node", url: "https://pds-ppi.igpp.ucla.edu/" }
-    - { icon: "🗄️", name: "ESA PSA", note: "Planetary Science Archive", url: "https://psa.esa.int/" }
-    - { icon: "📊", name: "MAVEN SDC", note: "MAVEN Science Data Center", url: "https://lasp.colorado.edu/maven/sdc/public/" }
-    - { icon: "📈", name: "CDAWeb", note: "NASA Coordinated Data Analysis Web", url: "https://cdaweb.gsfc.nasa.gov/" }
-    - { icon: "🧭", name: "AMDA", note: "Automated Multi-Dataset Analysis (CDPP)", url: "https://amda.irap.omp.eu/" }
-    - { icon: "🌞", name: "NOAA SWPC", note: "Space Weather Prediction Center", url: "https://www.swpc.noaa.gov/" }
+    - { name: "Department of Space Physics", note: "Institute of Atmospheric Physics CAS, Prague", url: "https://okf.ufa.cas.cz/en/" }
+    - { name: "Institute of Atmospheric Physics", note: "ufa.cas.cz", url: "https://www.ufa.cas.cz/en/homepage-en/" }
+
+- group: MFF CUNI
+  links:
+    - { name: "KFPP Space Physics Laboratory", note: "Dept. of Surface and Plasma Science", url: "https://physics.mff.cuni.cz/kfpp/kosmos/" }
+    - { name: "KFPP department", note: "Dept. of Surface and Plasma Science", url: "https://physics.mff.cuni.cz/kfpp/php/kfpp.php?langen=1" }
+    - { name: "Faculty of Mathematics and Physics", note: "Charles University", url: "https://www.mff.cuni.cz/en" }
+
+- group: NASA ADS
+  links:
+    - { name: "My papers in NASA ADS", note: "All papers and abstracts, newest first", url: "https://ui.adsabs.harvard.edu/search/q=author%3A%22Basuvaraj%2C%20P%22&sort=date%20desc%2C%20bibcode%20desc&p_=0" }
