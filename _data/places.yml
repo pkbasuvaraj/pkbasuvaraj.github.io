@@ -1,0 +1,131 @@
+# ─────────────────────────────────────────────────────────────
+#  Places shown on the Travel Map (in addition to your trips).
+#  Use this for conferences and visits that don't have a photo
+#  page. Trips in the _trips folder are added to the map on
+#  their own, so don't list them here too.
+#
+#  To add a place: copy a block, change the name, lat/lng
+#  (right-click a spot in Google Maps to copy them) and events.
+# ─────────────────────────────────────────────────────────────
+
+- name: Prague, Czechia
+  lat: 50.0410
+  lng: 14.4771
+  kind: home
+  events:
+    - Institute of Atmospheric Physics CAS (home institute)
+    - Space Physics Seminars, 2025 and 2026
+
+- name: San Francisco, CA, USA
+  lat: 37.7840
+  lng: -122.4010
+  events:
+    - AGU Fall Meeting 2026
+    - AGU Fall Meeting 2023
+
+- name: Taipei, Taiwan
+  lat: 25.0260
+  lng: 121.5276
+  events:
+    - Invited talks at NTNU, Nov 2026
+
+- name: New Orleans, LA, USA
+  lat: 29.9420
+  lng: -90.0660
+  events:
+    - AGU Fall Meeting 2025
+
+- name: London, UK
+  lat: 51.5072
+  lng: -0.1276
+  events:
+    - M-MATISSE Community Workshop 2025
+
+- name: Vienna, Austria
+  lat: 48.2343
+  lng: 16.4146
+  events:
+    - EGU General Assembly 2025
+    - EGU General Assembly 2024
+    - EGU General Assembly 2023
+    - EGU General Assembly 2022
+
+- name: Laurel, MD, USA
+  lat: 39.1677
+  lng: -76.8976
+  events:
+    - Johns Hopkins University APL, 2024
+
+- name: Busan, South Korea
+  lat: 35.1690
+  lng: 129.1360
+  events:
+    - 45th COSPAR Scientific Assembly 2024
+
+- name: New York, USA
+  lat: 40.8054
+  lng: -73.9654
+  events:
+    - MUAN/MAVEN PSG Joint Science Meeting, NASA GISS, 2023
+
+- name: Coimbra, Portugal
+  lat: 40.2033
+  lng: -8.4103
+  events:
+    - Iberian Space Science Summer School 2023
+
+- name: Chicago, IL, USA
+  lat: 41.8517
+  lng: -87.6160
+  events:
+    - AGU Fall Meeting 2022
+
+- name: Athens, Greece
+  lat: 37.9838
+  lng: 23.7275
+  events:
+    - 44th COSPAR Scientific Assembly 2022
+
+- name: Pasadena, CA, USA
+  lat: 34.1478
+  lng: -118.1445
+  events:
+    - 42nd COSPAR Scientific Assembly 2018
+
+- name: Bengaluru, India
+  lat: 12.9716
+  lng: 77.5946
+  events:
+    - 4th Lunar Science Meet on Chandrayaan-2, 2020
+    - 13th DGSI International Conference 2018
+    - National Conference on Radiation Physics 2017
+
+- name: Pune, India
+  lat: 18.5204
+  lng: 73.8567
+  events:
+    - 20th National Space Science Symposium 2019
+
+- name: Kadapa, India
+  lat: 14.4673
+  lng: 78.8242
+  events:
+    - 4th Andhra Pradesh Science Congress 2018
+
+- name: Varanasi, India
+  lat: 25.3176
+  lng: 82.9739
+  events:
+    - Tropical Meteorology Symposium 2018
+
+- name: Ahmedabad, India
+  lat: 23.0225
+  lng: 72.5714
+  events:
+    - INTROMET 2017
+
+- name: Tirupati, India
+  lat: 13.6288
+  lng: 79.4192
+  events:
+    - UPCAR Workshop 2017

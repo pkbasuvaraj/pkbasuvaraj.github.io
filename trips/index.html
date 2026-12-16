@@ -1,0 +1,20 @@
+---
+layout: default
+title: Official Trips
+nav: trips
+---
+<section class="section">
+  <div class="sec-top">
+    <div class="sec-kicker">Travel</div>
+    <h2>Official <em>Trips</em></h2>
+    <div class="page-meta">Visits, campaigns and conferences, with photos. Also on the <a href="{{ '/map/' | relative_url }}">travel map</a>.</div>
+  </div>
+  {% assign trips = site.trips | sort: "date" | reverse %}
+  {% assign years = trips | group_by_exp: "t", "t.date | date: '%Y'" %}
+  {% for y in years %}
+  <div class="conf-year-head"><span class="conf-year-num">{{ y.name }}</span><div class="conf-year-line"></div></div>
+  <div class="photo-grid" style="margin-bottom: 22px;">
+    {% for trip in y.items %}{% include trip-card.html trip=trip %}{% endfor %}
+  </div>
+  {% endfor %}
+</section>

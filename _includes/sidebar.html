@@ -1,0 +1,30 @@
+{% assign home = '/' | relative_url %}
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-inner">
+    <a class="profile-wrapper" href="{{ home }}">
+      <div class="profile-ring"></div>
+      <img src="{{ '/images/profile_picture.jpg' | relative_url }}" alt="Praveen" class="sb-profile-img" onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'90\' height=\'90\' viewport=\'0 0 90 90\'><circle cx=\'45\' cy=\'45\' r=\'45\' fill=\'%237eb8ff\'/><text x=\'50%\' y=\'50%\' dy=\'.3em\' text-anchor=\'middle\' font-size=\'45\' fill=\'white\'>🪐</text></svg>'">
+    </a>
+    <div class="sb-name">Praveen Basuvaraj</div>
+    <div class="sb-title">Post-Doctoral Researcher</div>
+    <div class="sb-divider"></div>
+    <nav class="sb-nav">
+      <div class="sb-group">Research</div>
+      <a href="{{ home }}#home" data-sec="home" class="sb-link{% if page.nav == 'home' %} active{% endif %}"><span class="sb-ico">🏠</span>Home</a>
+      <a href="{{ home }}#cv" data-sec="cv" class="sb-link"><span class="sb-ico">📄</span>Curriculum Vitae</a>
+      <a href="{{ home }}#publications" data-sec="publications" class="sb-link"><span class="sb-ico">📚</span>Journal Publications</a>
+      <a href="{{ home }}#proceedings" data-sec="proceedings" class="sb-link"><span class="sb-ico">📜</span>Proceedings &amp; Thesis</a>
+      <a href="{{ home }}#conferences" data-sec="conferences" class="sb-link"><span class="sb-ico">🎤</span>Conferences &amp; Talks</a>
+      <div class="sb-group">Explore</div>
+      <a href="{{ '/trips/' | relative_url }}" class="sb-link{% if page.nav == 'trips' %} active{% endif %}"><span class="sb-ico">✈️</span>Official Trips</a>
+      <a href="{{ '/map/' | relative_url }}" class="sb-link{% if page.nav == 'map' %} active{% endif %}"><span class="sb-ico">🗺️</span>Travel Map</a>
+      <a href="{{ '/blog/' | relative_url }}" class="sb-link{% if page.nav == 'blog' %} active{% endif %}"><span class="sb-ico">✍️</span>Blog</a>
+    </nav>
+    <div class="sb-bottom">
+      <div class="sb-updated">
+        <strong>Last Updated</strong>
+        <span>{{ site.time | date: "%B %-d, %Y" }}</span>
+      </div>
+    </div>
+  </div>
+</aside>

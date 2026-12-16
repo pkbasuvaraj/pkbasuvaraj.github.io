@@ -1,0 +1,8 @@
+{% assign p = include.post %}
+<a class="post-card glass-panel" href="{{ p.url | relative_url }}">
+  <div class="post-date">{{ p.date | date: "%b %-d, %Y" }}</div>
+  <div>
+    <div class="post-title">{{ p.title }}</div>
+    <div class="post-excerpt">{{ p.excerpt | strip_html | truncatewords: 30 }}</div>
+  </div>
+</a>

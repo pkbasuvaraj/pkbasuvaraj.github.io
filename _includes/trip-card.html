@@ -1,0 +1,8 @@
+{% assign t = include.trip %}
+<a class="photo-card glass-panel" href="{{ t.url | relative_url }}">
+  <img src="{{ t.cover | default: t.photos[0].file | relative_url }}" alt="{{ t.title | escape }}" loading="lazy">
+  <div class="photo-overlay">
+    <div class="photo-cap-t">{{ t.title }}</div>
+    <div class="photo-cap-s">📍 {{ t.location }} · {{ t.date | date: "%b %Y" }}</div>
+  </div>
+</a>

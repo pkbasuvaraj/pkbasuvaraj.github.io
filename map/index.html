@@ -1,0 +1,31 @@
+---
+layout: default
+title: Travel Map
+nav: map
+leaflet: true
+---
+<section class="section">
+  <div class="sec-top">
+    <div class="sec-kicker">Around the world</div>
+    <h2>Travel <em>Map</em></h2>
+    <div class="page-meta">
+      <span class="legend"><i class="dot dot-trip"></i>Trips with photos</span>
+      <span class="legend"><i class="dot dot-place"></i>Conferences &amp; visits</span>
+      <span class="legend"><i class="dot dot-home"></i>Home institute</span>
+    </div>
+  </div>
+  <div class="glass-panel map-wrap"><div id="travelMap"></div></div>
+  <div class="map-stats" id="mapStats"></div>
+</section>
+
+<script>
+window.MAP_TRIPS = [
+  {% for t in site.trips %}{% if t.lat %}{
+    id: {{ t.slug | jsonify }}, title: {{ t.title | jsonify }}, location: {{ t.location | jsonify }},
+    date: {{ t.date | date: "%B %Y" | jsonify }}, lat: {{ t.lat }}, lng: {{ t.lng }},
+    url: {{ t.url | relative_url | jsonify }},
+    img: {{ t.cover | default: t.photos[0].file | relative_url | jsonify }}
+  },{% endif %}{% endfor %}
+];
+window.MAP_PLACES = {{ site.data.places | jsonify }};
+</script>
