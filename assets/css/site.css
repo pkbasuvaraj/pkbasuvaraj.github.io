@@ -643,3 +643,84 @@ body.photos-unlocked .lock-banner { display: none; }
 .tl-thumb { position: relative; display: block; width: 130px; height: 86px; border-radius: 8px; overflow: hidden; border: 1px solid var(--glass-border); }
 .tl-thumb img { width: 100%; height: 100%; object-fit: cover; min-height: 0 !important; }
 .tl-thumb:has(img.locked-img)::after { content: '🔒'; position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 18px; }
+
+/* ═════════════ Compact layout: use the width, tighter papers & talks ═════════════ */
+:root { --content-max: 1180px; }
+.content-inner { padding: 26px 28px 40px; }
+.section { padding: 14px 0; margin-bottom: 8px; }
+.sec-top { margin-bottom: 12px; }
+h2 { font-size: clamp(1.5rem, 2vw, 2rem); }
+.hero-glass { padding: 24px 30px; margin-bottom: 8px; }
+.hero-role { margin-bottom: 12px; }
+.hero-affil { margin-bottom: 14px; }
+.cv-row { padding: 7px 12px; gap: 6px 14px; }
+.cv-role { font-size: 14.5px; }
+.cv-org { font-size: 13.5px; }
+h3.grp { margin: 14px 0 8px; }
+.pub-item { padding: 9px 12px; gap: 10px; }
+.pub-title { font-size: 15px; margin-bottom: 3px; }
+.pub-authors { font-size: 13px; margin-bottom: 5px; }
+.pub-meta { gap: 8px; }
+.pub-doi, .cite-badge { padding: 2px 8px; }
+.pub-item:hover { transform: translateX(4px); }
+.conf-year-block { margin-bottom: 12px; }
+.conf-year-head { margin-bottom: 6px; }
+.conf-year-num { font-size: 20px; }
+.conf-year-block { display: grid; grid-template-columns: 1fr 1fr; column-gap: 14px; }
+.conf-year-head { grid-column: 1 / -1; }
+.conf-item { padding: 7px 10px; gap: 8px; grid-template-columns: 24px 1fr; border-bottom: 1px solid rgba(255,255,255,0.04); }
+.conf-item:hover { transform: none; background: rgba(255,255,255,0.05); }
+.conf-text { font-size: 13px; line-height: 1.45; margin-bottom: 2px; }
+.conf-venue { font-size: 12px; }
+.venue-link { color: var(--text-main); text-decoration: none; border-bottom: 1px dashed rgba(126,184,255,0.5); }
+.venue-link:hover { color: var(--accent-blue); border-bottom-color: var(--accent-blue); }
+.virt { font-size: 10.5px; padding: 0 6px; border-radius: 4px; border: 1px solid var(--glass-border); color: var(--text-muted); margin-left: 3px; }
+@media (max-width: 1000px) { .conf-year-block { grid-template-columns: 1fr; } }
+
+/* Research at a glance + live panels, compact */
+.glance-grid { gap: 10px; margin-bottom: 10px; }
+.glance { padding: 10px 8px; }
+.glance-n { font-size: 24px; }
+.glance-l { font-size: 11px; }
+.live-grid { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 10px; }
+.live-stack { display: flex; flex-direction: column; gap: 10px; }
+.live { padding: 12px 16px; }
+.live-rows > div { padding: 4px 0; font-size: 13.5px; }
+.live-sub { text-transform: none; letter-spacing: 0; color: var(--text-muted); font-family: 'Nunito Sans', sans-serif; font-size: 11.5px; margin-left: auto; }
+.orrery-wrap { position: relative; }
+#orrery { width: 100%; height: 330px; display: block; }
+.orrery-tip { display: none; position: absolute; background: rgba(8,12,22,0.95); border: 1px solid var(--glass-border); border-radius: 8px; padding: 7px 10px; font-size: 12px; line-height: 1.45; pointer-events: none; max-width: 200px; color: var(--text-main); }
+.orrery-ctrl { display: flex; align-items: center; gap: 8px; margin-top: 4px; }
+.orrery-ctrl input { flex: 1; accent-color: #e0603a; }
+.orrery-ctrl .btn-glass { padding: 4px 12px; font-size: 12px; }
+.orrery-date { font-family: 'JetBrains Mono', monospace; font-size: 11.5px; color: var(--accent-gold); margin-top: 4px; }
+.orrery-read { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 12.5px; color: var(--text-muted); margin-top: 4px; }
+.orrery-read b { font-weight: 600; }
+@media (max-width: 1000px) { .live-grid { grid-template-columns: 1fr; } #orrery { height: 300px; } }
+
+/* ═════════════ Sidebar: clocks, quick-links flyout, visitor badge ═════════════ */
+button.sb-link { background: none; border: none; font: inherit; font-size: 14px; width: 100%; cursor: pointer; text-align: left; }
+.sb-caret { margin-left: auto; transition: transform 0.2s; }
+.sb-links-btn.active .sb-caret { transform: rotate(90deg); }
+.sb-flyout {
+  position: fixed; left: calc(var(--sidebar-w) + 8px); bottom: 24px; width: 290px; z-index: 450;
+  padding: 12px; display: none; flex-direction: column; gap: 2px; background: rgba(10,14,24,0.97);
+}
+.sb-flyout.open { display: flex; }
+.sb-flyout:hover { transform: none; }
+.sb-flyout a { color: var(--text-main); text-decoration: none; font-size: 13.5px; padding: 6px 8px; border-radius: 6px; }
+.sb-flyout a:hover { background: rgba(126,184,255,0.14); color: white; }
+.fly-h { font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent-gold); padding: 6px 8px 2px; }
+.sb-clocks { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 8px; padding: 10px 2px 0; border-top: 1px solid var(--glass-border); }
+.sbc { display: flex; justify-content: space-between; align-items: baseline; font-size: 11px; color: var(--text-muted); }
+.sbc b { font-family: 'JetBrains Mono', monospace; font-weight: 500; font-size: 12.5px; color: white; }
+.sb-updated { display: flex; flex-direction: column; align-items: center; gap: 4px; margin-top: 8px; padding-top: 8px; }
+.sb-hits { height: 18px; border-radius: 3px; }
+@media (max-width: 900px) { .sb-flyout { left: 12px; right: 12px; width: auto; bottom: 12px; } }
+@media (max-height: 820px) { .sb-clocks { padding-top: 6px; } .sb-updated { margin-top: 4px; padding-top: 4px; } }
+.hero-glass { display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 20px; align-items: center; }
+.hero-glance { grid-template-columns: 1fr 1fr; margin: 0; }
+.hero-glance .glance:last-child { grid-column: 1 / -1; }
+.hero-glance .glance { background: rgba(255,255,255,0.03); }
+@media (max-width: 1100px) { .hero-glass { grid-template-columns: 1fr; } .hero-glance { grid-template-columns: repeat(3, 1fr); } .hero-glance .glance:last-child { grid-column: auto; } }
+button.sb-link:focus:not(:focus-visible) { outline: none; }

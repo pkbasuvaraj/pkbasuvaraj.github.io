@@ -6,6 +6,7 @@ nav: home
 <!-- ── HOME ── -->
 <section class="section" id="home">
   <div class="hero-glass glass-panel reveal">
+  <div class="hero-main">
     <h1 class="hero-name">Praveen Kumar<br><em>Basuvaraj</em></h1>
     <div class="hero-role">Ph.D. | Post-Doctoral Researcher</div>
 
@@ -23,39 +24,53 @@ nav: home
       <span class="chip" onclick="createRipple(event)">Juno</span>
       <span class="chip" onclick="createRipple(event)">Space Physics</span>
     </div>
-  </div>
-</section>
-
-<!-- ── RESEARCH AT A GLANCE + LIVE FROM SPACE ── -->
-<section class="section reveal" id="now">
-  <div class="glance-grid">
+    </div>
+  <div class="glance-grid hero-glance">
     <div class="glance glass-panel"><div class="glance-n" id="gPubs">–</div><div class="glance-l">Journal papers</div></div>
     <div class="glance glass-panel"><div class="glance-n" id="gCites">–</div><div class="glance-l">Citations <span class="glance-src">OpenAlex</span></div></div>
     <div class="glance glass-panel"><div class="glance-n" id="gH">–</div><div class="glance-l">h-index</div></div>
     <div class="glance glass-panel"><div class="glance-n" id="gTalks">–</div><div class="glance-l">Talks &amp; posters</div></div>
     <a class="glance glass-panel" href="{{ '/map/' | relative_url }}"><div class="glance-n">{{ site.data.countries | size }}</div><div class="glance-l">Countries visited</div></a>
   </div>
+  </div>
+</section>
 
+<!-- ── RESEARCH AT A GLANCE + LIVE FROM SPACE ── -->
+<section class="section reveal" id="now">
   <div class="live-grid">
-    <div class="live glass-panel" id="marsNow">
-      <div class="live-head"><span class="live-dot"></span>Mars right now</div>
-      <div class="live-rows">
-        <div><span>Mars Year</span><b id="mMY">–</b></div>
-        <div><span>Solar longitude L<sub>s</sub></span><b id="mLs">–</b></div>
-        <div><span>Season (north)</span><b id="mSeason">–</b></div>
-        <div><span>Distance from the Sun</span><b id="mR">–</b></div>
+    <div class="live glass-panel orrery-card">
+      <div class="live-head"><span class="live-dot"></span>Solar System right now <span class="live-sub">where Mars, Jupiter and my spacecraft are</span></div>
+      <div class="orrery-wrap"><canvas id="orrery" aria-label="Live map of the inner Solar System"></canvas><div class="orrery-tip" id="orreryTip"></div></div>
+      <div class="orrery-ctrl">
+        <button class="btn-glass" id="orPlay" type="button">▶ Play</button>
+        <input type="range" id="orDays" min="-730" max="730" value="0" step="1" aria-label="Days from today">
+        <button class="btn-glass" id="orNow" type="button">Now</button>
       </div>
-      <div class="live-foot">Computed live with the Allison &amp; McEwen (2000) Mars24 algorithm</div>
+      <div class="orrery-date" id="orDate"></div>
+      <div class="orrery-read" id="orRead"></div>
+      <div class="live-foot">Planet positions from JPL Keplerian elements (Standish). Hover a planet or spacecraft for details.</div>
     </div>
-    <div class="live glass-panel" id="spaceWx">
-      <div class="live-head"><span class="live-dot"></span>Space weather at Earth</div>
-      <div class="live-rows">
-        <div><span>Planetary K<sub>p</sub> index</span><b id="wKp">–</b></div>
-        <div><span>Solar wind speed</span><b id="wV">–</b></div>
-        <div><span>Proton density</span><b id="wN">–</b></div>
-        <div><span>IMF B<sub>z</sub> (GSM)</span><b id="wBz">–</b></div>
+    <div class="live-stack">
+      <div class="live glass-panel" id="marsNow">
+        <div class="live-head"><span class="live-dot"></span>Mars right now</div>
+        <div class="live-rows">
+          <div><span>Mars Year</span><b id="mMY">–</b></div>
+          <div><span>Solar longitude L<sub>s</sub></span><b id="mLs">–</b></div>
+          <div><span>Season (north)</span><b id="mSeason">–</b></div>
+          <div><span>Distance from the Sun</span><b id="mR">–</b></div>
+        </div>
+        <div class="live-foot">Allison &amp; McEwen (2000) Mars24 algorithm</div>
       </div>
-      <div class="live-foot">Live data: <a href="https://www.swpc.noaa.gov/" target="_blank" rel="noopener">NOAA Space Weather Prediction Center</a> <span id="wTime"></span></div>
+      <div class="live glass-panel" id="spaceWx">
+        <div class="live-head"><span class="live-dot"></span>Space weather at Earth</div>
+        <div class="live-rows">
+          <div><span>Planetary K<sub>p</sub> index</span><b id="wKp">–</b></div>
+          <div><span>Solar wind speed</span><b id="wV">–</b></div>
+          <div><span>Proton density</span><b id="wN">–</b></div>
+          <div><span>IMF B<sub>z</sub> (GSM)</span><b id="wBz">–</b></div>
+        </div>
+        <div class="live-foot">Live from <a href="https://www.swpc.noaa.gov/" target="_blank" rel="noopener">NOAA SWPC</a> <span id="wTime"></span></div>
+      </div>
     </div>
   </div>
 </section>
@@ -590,3 +605,5 @@ nav: home
     </div>
   </div>
 </section>
+
+<script>window.SITE_PLACES = {{ site.data.places | jsonify }}; window.MAP_URL = {{ '/map/' | relative_url | jsonify }};</script>

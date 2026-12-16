@@ -141,27 +141,174 @@ async function fetchCitationCount(doi) {
   load(); setInterval(load, 5 * 60000);
 })();
 
-/* ── Accurate Visitor Counter ── */
-(async function() {
-  const visitEl = document.getElementById('visitCount');
-  const base = 'https://hits.sh/pkbasuvaraj.github.io';
-  // Record this visit on every page load (the .svg endpoint increments the count),
-  // and wait for it (up to 3 s) so the number shown below includes this visit.
-  await new Promise(resolve => {
-    const img = new Image();
-    img.onload = img.onerror = resolve;
-    setTimeout(resolve, 3000);
-    img.src = base + '.svg?nocache=' + Date.now();
-  });
-  try {
-    const res = await fetch(base + '.json?nocache=' + Date.now());
-    if (!res.ok) throw new Error();
-    const data = await res.json();
-    if (!data || !data.count) throw new Error();
-    if (visitEl) visitEl.textContent = Number(data.count).toLocaleString();
-  } catch (e) {
-    if (visitEl) visitEl.textContent = 'Active';
+/* ── Visitor counter: the hits.sh badge in the sidebar counts and shows every page view ── */
+
+/* ── Sidebar: world clocks and the Quick Links flyout ── */
+(function () {
+  const els = document.querySelectorAll('[data-sbclock]');
+  function tick() {
+    const d = new Date();
+    els.forEach(el => {
+      try {
+        el.textContent = d.toLocaleTimeString('en-GB', { timeZone: el.dataset.sbclock, hour: '2-digit', minute: '2-digit', hour12: false });
+        el.title = d.toLocaleString('en-GB', { timeZone: el.dataset.sbclock, timeZoneName: 'short', weekday: 'short', day: 'numeric', month: 'short' });
+      } catch (e) {}
+    });
   }
+  tick(); setInterval(tick, 15000);
+
+  const btn = document.getElementById('linksBtn'), fly = document.getElementById('linksFly');
+  if (!btn || !fly) return;
+  const set = open => { fly.classList.toggle('open', open); btn.classList.toggle('active', open); btn.setAttribute('aria-expanded', open); fly.setAttribute('aria-hidden', !open); };
+  btn.addEventListener('click', e => { e.stopPropagation(); set(!fly.classList.contains('open')); });
+  document.addEventListener('click', e => { if (!fly.contains(e.target)) set(false); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') set(false); });
+})();
+
+/* ── Conferences ↔ map: turn each venue city into a link to it on the Travel Map ── */
+(function () {
+  const places = window.SITE_PLACES;
+  if (!places) return;
+  const alias = { cuddapah: 'kadapa', tirupathi: 'tirupati', 'washington dc': 'washington' };
+  const key = s => { const k = s.split(',')[0].trim().toLowerCase(); return alias[k] || k; };
+  const byCity = {};
+  places.forEach(p => { byCity[key(p.name)] = p; });
+  document.querySelectorAll('#conferences .conf-venue').forEach(v => {
+    const html = v.innerHTML, parts = html.split(' · ');
+    if (parts.length < 3) return;
+    const loc = parts[1], plain = loc.replace(/<[^>]*>/g, '');
+    if (/virtual/i.test(plain)) { parts[1] = loc + ' <span class="virt">online</span>'; v.innerHTML = parts.join(' · '); return; }
+    const p = byCity[key(plain)];
+    if (!p) return;
+    parts[1] = '<a class="venue-link" href="' + window.MAP_URL + '#' + encodeURIComponent(p.name) + '" title="Show on the travel map">📍 ' + loc + '</a>';
+    v.innerHTML = parts.join(' · ');
+  });
+})();
+
+/* ── Live Solar System (orrery) with Mars, Jupiter and spacecraft ── */
+(function () {
+  const cv = document.getElementById('orrery');
+  if (!cv) return;
+  const ctx = cv.getContext('2d'), rad = Math.PI / 180;
+  // JPL approximate Keplerian elements, J2000 ecliptic, valid 1800–2050 (E. M. Standish):
+  // a [AU], e, I, L, long. perihelion, long. node [deg] and their rates per century
+  const EL = {
+    Mercury: [[0.38709927, 0.20563593, 7.00497902, 252.25032350, 77.45779628, 48.33076593], [0.00000037, 0.00001906, -0.00594749, 149472.67411175, 0.16047689, -0.12534081], '#b8b0a8', 3],
+    Venus:   [[0.72333566, 0.00677672, 3.39467605, 181.97909950, 131.60246718, 76.67984255], [0.00000390, -0.00004107, -0.00078890, 58517.81538729, 0.00268329, -0.27769418], '#e8cf8a', 4.5],
+    Earth:   [[1.00000261, 0.01671123, -0.00001531, 100.46457166, 102.93768193, 0.0], [0.00000562, -0.00004392, -0.01294668, 35999.37244981, 0.32327364, 0.0], '#4f9dff', 4.5],
+    Mars:    [[1.52371034, 0.09339410, 1.84969142, -4.55343205, -23.94362959, 49.55953891], [0.00001847, 0.00007882, -0.00813131, 19140.30268499, 0.44441088, -0.29257343], '#e0603a', 4.5],
+    Jupiter: [[5.20288700, 0.04838624, 1.30439695, 34.39644051, 14.72847983, 100.47390909], [-0.00011607, -0.00013253, -0.00183714, 3034.74612775, 0.21252668, 0.20469106], '#d9a86c', 7],
+    Saturn:  [[9.53667594, 0.05386179, 2.48599187, 49.95424423, 92.59887831, 113.66242448], [-0.00125060, -0.00050991, 0.00193609, 1222.49362201, -0.41897216, -0.28867794], '#e6d29a', 6]
+  };
+  const CRAFT = {
+    Mars: [['MAVEN', 'NASA · Mars upper atmosphere & ionosphere (since 2014)'], ['Mars Express', 'ESA · MARSIS radar sounder (since 2003)'], ['ExoMars TGO', 'ESA/Roscosmos · Trace Gas Orbiter (since 2016)']],
+    Jupiter: [['Juno', 'NASA · polar orbiter, Waves instrument (since 2016)']]
+  };
+  function elems(name, jd) {
+    const T = (jd - 2451545) / 36525, [e0, e1] = EL[name];
+    return e0.map((v, i) => v + e1[i] * T);
+  }
+  function posFrom([a, e, I, L, wb, O], E) {
+    const w = (wb - O) * rad, Om = O * rad, inc = I * rad;
+    const xp = a * (Math.cos(E) - e), yp = a * Math.sqrt(1 - e * e) * Math.sin(E);
+    return [
+      (Math.cos(w) * Math.cos(Om) - Math.sin(w) * Math.sin(Om) * Math.cos(inc)) * xp + (-Math.sin(w) * Math.cos(Om) - Math.cos(w) * Math.sin(Om) * Math.cos(inc)) * yp,
+      (Math.cos(w) * Math.sin(Om) + Math.sin(w) * Math.cos(Om) * Math.cos(inc)) * xp + (-Math.sin(w) * Math.sin(Om) + Math.cos(w) * Math.cos(Om) * Math.cos(inc)) * yp,
+      (Math.sin(w) * Math.sin(inc)) * xp + (Math.cos(w) * Math.sin(inc)) * yp
+    ];
+  }
+  function position(name, jd) {
+    const el = elems(name, jd), e = el[1];
+    let M = ((el[3] - el[4]) % 360 + 540) % 360 - 180; M *= rad;
+    let E = M + e * Math.sin(M);
+    for (let i = 0; i < 8; i++) E -= (E - e * Math.sin(E) - M) / (1 - e * Math.cos(E));
+    return posFrom(el, E);
+  }
+  const dist = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]);
+  const LT = au => { const m = au * 149597870.7 / 299792.458 / 60; return m < 60 ? m.toFixed(1) + ' light-min' : (m / 60).toFixed(2) + ' light-h'; };
+
+  let offset = 0, playing = false, hover = null, W = 0, H = 0, dpr = 1, hits = [];
+  const slider = document.getElementById('orDays'), tip = document.getElementById('orreryTip');
+  const scale = r => Math.pow(r / 10, 0.42) * (Math.min(W, H) / 2 - 14);   // compressed radial scale so inner planets stay visible
+
+  function size() {
+    dpr = window.devicePixelRatio || 1;
+    W = cv.clientWidth; H = cv.clientHeight;
+    cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  function toXY(p) { const r = Math.hypot(p[0], p[1]), s = r ? scale(r) / r : 0; return [W / 2 + p[0] * s, H / 2 - p[1] * s]; }
+
+  function draw() {
+    const jd = Date.now() / 86400000 + 2440587.5 + offset;
+    ctx.clearRect(0, 0, W, H);
+    // Sun
+    const g = ctx.createRadialGradient(W / 2, H / 2, 0, W / 2, H / 2, 16);
+    g.addColorStop(0, '#fff6c8'); g.addColorStop(0.4, '#ffcc4d'); g.addColorStop(1, 'rgba(255,170,40,0)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(W / 2, H / 2, 16, 0, 7); ctx.fill();
+    hits = [];
+    const P = {};
+    Object.keys(EL).forEach(name => {
+      const el = elems(name, jd), [, , , col, rr] = [0, 0, 0, EL[name][2], EL[name][3]];
+      // orbit
+      ctx.beginPath();
+      for (let k = 0; k <= 120; k++) { const [x, y] = toXY(posFrom(el, k / 120 * 2 * Math.PI)); k ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
+      ctx.strokeStyle = (name === 'Mars' || name === 'Jupiter') ? 'rgba(232,192,96,0.45)' : 'rgba(126,184,255,0.18)';
+      ctx.lineWidth = 1; ctx.stroke();
+      const p = position(name, jd); P[name] = p;
+      const [x, y] = toXY(p);
+      ctx.beginPath(); ctx.arc(x, y, rr, 0, 7); ctx.fillStyle = col; ctx.fill();
+      if (hover && hover.name === name) { ctx.strokeStyle = 'white'; ctx.lineWidth = 1.5; ctx.stroke(); }
+      ctx.fillStyle = 'rgba(240,236,228,0.85)'; ctx.font = '11px "Nunito Sans", sans-serif';
+      ctx.fillText(name, x + rr + 4, y + 4);
+      hits.push({ name, x, y, r: rr + 6, kind: 'planet' });
+      // spacecraft orbiting this planet
+      (CRAFT[name] || []).forEach(([sc, info], i) => {
+        const ang = (Date.now() / 1000 / (6 + i * 3) + i * 2.1) % (2 * Math.PI);
+        const sx = x + Math.cos(ang) * (rr + 7 + i * 3), sy = y + Math.sin(ang) * (rr + 7 + i * 3);
+        ctx.fillStyle = '#9fe8ff'; ctx.fillRect(sx - 1.5, sy - 1.5, 3, 3);
+        hits.push({ name: sc, x: sx, y: sy, r: 7, kind: 'craft', host: name, info });
+      });
+    });
+    // Earth → Mars / Jupiter sight lines
+    const E = toXY(P.Earth);
+    ['Mars', 'Jupiter'].forEach(n => { const q = toXY(P[n]); ctx.setLineDash([3, 4]); ctx.strokeStyle = 'rgba(159,232,255,0.25)'; ctx.beginPath(); ctx.moveTo(E[0], E[1]); ctx.lineTo(q[0], q[1]); ctx.stroke(); ctx.setLineDash([]); });
+
+    const day = new Date(Date.now() + offset * 86400000);
+    document.getElementById('orDate').textContent = (offset === 0 ? 'Now · ' : (offset > 0 ? '+' : '') + offset + ' days · ') + day.toUTCString().slice(0, 16);
+    const em = dist(P.Earth, P.Mars), ej = dist(P.Earth, P.Jupiter);
+    document.getElementById('orRead').innerHTML =
+      '<span><b style="color:#e0603a">Earth → Mars</b> ' + em.toFixed(3) + ' AU · ' + LT(em) + '</span>' +
+      '<span><b style="color:#d9a86c">Earth → Jupiter</b> ' + ej.toFixed(3) + ' AU · ' + LT(ej) + '</span>';
+    if (hover) showTip(hover, P);
+  }
+  function showTip(h, P) {
+    let html;
+    if (h.kind === 'planet') {
+      const p = P[h.name], r = Math.hypot(...p);
+      html = '<b>' + h.name + '</b><br>Sun distance ' + r.toFixed(3) + ' AU' + (h.name !== 'Earth' ? '<br>From Earth ' + dist(p, P.Earth).toFixed(3) + ' AU · ' + LT(dist(p, P.Earth)) : '');
+    } else {
+      html = '<b>🛰️ ' + h.name + '</b><br>' + h.info + '<br>At ' + h.host + ' · signal ' + LT(dist(P[h.host], P.Earth)) + ' to Earth';
+    }
+    tip.innerHTML = html; tip.style.display = 'block';
+    tip.style.left = Math.min(h.x + 12, W - 190) + 'px'; tip.style.top = Math.max(h.y - 10, 0) + 'px';
+  }
+  cv.addEventListener('mousemove', e => {
+    const b = cv.getBoundingClientRect(), mx = e.clientX - b.left, my = e.clientY - b.top;
+    hover = hits.slice().reverse().find(h => Math.hypot(h.x - mx, h.y - my) < h.r) || null;
+    cv.style.cursor = hover ? 'pointer' : 'default';
+    if (!hover) tip.style.display = 'none';
+  });
+  cv.addEventListener('mouseleave', () => { hover = null; tip.style.display = 'none'; });
+  slider.addEventListener('input', () => { offset = +slider.value; });
+  document.getElementById('orNow').addEventListener('click', () => { offset = 0; slider.value = 0; playing = false; document.getElementById('orPlay').textContent = '▶ Play'; });
+  document.getElementById('orPlay').addEventListener('click', e => { playing = !playing; e.currentTarget.textContent = playing ? '⏸ Pause' : '▶ Play'; });
+  let last = 0;
+  function loop(t) {
+    if (playing && t - last > 30) { offset = offset >= 730 ? -730 : offset + 2; slider.value = offset; last = t; }
+    draw(); requestAnimationFrame(loop);
+  }
+  window.addEventListener('resize', size);
+  size(); requestAnimationFrame(loop);
 })();
 
 /* ── Navigation & Reveal Observer ── */
@@ -737,6 +884,7 @@ document.addEventListener('keydown', e => {
     const h = decodeURIComponent(location.hash.slice(1));
     const trip = (D.trips || []).find(t => t.id === h);
     if (trip && byName[trip.city]) { selectCountry(trip.country); selectCity(byName[trip.city], false); }
+    else if (byName[h]) { selectCountry(byName[h].country, true); selectCity(byName[h], true); }
     else if (countries.has(h)) selectCountry(h);
     else { renderCrumbs(); panelWorld(); }
   });
