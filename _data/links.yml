@@ -2,7 +2,6 @@
 # Add a link by copying a line inside a group. All links were checked on 16 Dec 2026.
 - group: My network
   links:
-    - { name: "LASP, University of Colorado", note: "Laboratory for Atmospheric and Space Physics, Boulder", url: "https://lasp.colorado.edu/" }
     - { name: "University of Iowa, Space Physics", note: "Juno Waves and plasma wave group", url: "https://space.physics.uiowa.edu/" }
     - { name: "Johns Hopkins APL", note: "Applied Physics Laboratory, Laurel, Maryland", url: "https://www.jhuapl.edu/" }
     - { name: "ESA / ESTEC", note: "European Space Research and Technology Centre, Noordwijk", url: "https://www.esa.int/About_Us/ESTEC" }
