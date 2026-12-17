@@ -30,4 +30,4 @@ Jupiter's lightning comes from deep water clouds and sends out radio waves that 
 <figcaption>Where Juno has seen lightning, and the band we searched (approximate).</figcaption>
 </figure>
 
-We searched **Juno Waves HFR-Lo data from 0.5 to 3 MHz** for lightning bursts (AGU Fall Meeting 2025), and in 2026 I presented the **first detection of high-frequency lightning at Jupiter from Juno** at NTNU in Taipei and at IAP in Prague. Signals at these frequencies must cross Jupiter's ionosphere, so they also tell us about its electron density, which is useful for ESA's JUICE mission too.
+We searched **Juno Waves HFR-Lo data from 0.5 to 3 MHz** for lightning bursts (AGU Fall Meeting 2025). Signals at these frequencies must cross Jupiter's ionosphere, so they also tell us about its electron density.
